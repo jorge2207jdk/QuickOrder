@@ -26,7 +26,7 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 - [x] Crear dashboard conceptual con indicadores y pedidos ilustrativos.
 - [x] Crear rutas iniciales y vista conceptual de tienda pública (`/tienda-demo`).
 - [ ] Revisar accesibilidad, contraste y consistencia visual de las pantallas.
-- [ ] Definir sistema de diseño, tipografía, colores y componentes base.
+- [x] Definir componentes base reutilizables (Button, Card, Badge, PageHeader y EmptyState) y sus estilos iniciales.
 - [ ] Implementar diseño responsive y verificar modo claro/oscuro.
 
 ## C. Backend
@@ -84,6 +84,6 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Continuar construyendo el frontend directamente en GitHub desde el teléfono.** La base inicial ya está creada. El siguiente trabajo será preparar la estructura de módulos, componentes compartidos, rutas y estilos/Tailwind, manteniendo claro qué está escrito y qué ha sido realmente ejecutado y probado.
+**Continuar construyendo el frontend directamente en GitHub desde el teléfono.** Los componentes UI reutilizables ya están creados. El siguiente paso será adaptar las pantallas existentes para utilizarlos y después desarrollar el módulo de productos y categorías. No declarar instalación, compilación ni pruebas como completadas.
 
 No se debe pedir al usuario conectar la laptop ni ejecutar comandos locales mientras siga vigente su preferencia de trabajar únicamente desde el teléfono y GitHub.
