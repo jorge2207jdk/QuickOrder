@@ -1,8 +1,7 @@
 # Revisión de seguridad y autorización — QuickOrder
 
-**Estado:** migraciones aplicadas y pruebas de integración PostgreSQL CI aprobadas; validación en Supabase real pendiente.  
-**Alcance:** migración inicial de restaurantes, miembros, categorías y productos.  
-**No ejecutar en producción:** este documento no certifica que la migración haya sido ejecutada ni que RLS esté probada.
+**Estado:** migraciones 0001–0005 y pruebas de integración aprobadas en PostgreSQL 16 CI; validación con Supabase real pendiente.  
+**Alcance:** restaurantes, miembros, categorías, productos, Storage público de imágenes y auditoría.
 
 ## 1. Objetivo de seguridad
 
@@ -45,7 +44,7 @@ La migración ahora revoca los privilegios de tabla de `anon` y `authenticated` 
 
 Las policies de categorías/productos consultan `restaurants`; por eso el rol anónimo también necesita SELECT en esa tabla para evaluar el estado publicado. Los grants explícitos cubren esa dependencia.
 
-Las funciones helper `is_restaurant_member` y `has_restaurant_role` son SECURITY DEFINER, usan `search_path = ''`, nombres de tabla totalmente cualificados, y solo conceden EXECUTE a `authenticated`. Debe verificarse en Supabase que el propietario de las funciones sea un rol de confianza y que no se altere esa configuración.
+Las funciones helper `is_restaurant_member` y `has_restaurant_role` son SECURITY DEFINER, usan `search_path = ''`, nombres de tabla totalmente cualificados, y solo conceden EXECUTE a `authenticated`. La RPC de alta también está limitada a authenticated. La función trigger `write_audit_log` no concede EXECUTE directo a roles cliente. PostgreSQL CI comprueba propietario de confianza, `search_path` vacío y privilegios efectivos; falta repetir la auditoría en Supabase real.
 
 ## 4. Matriz de autorización propuesta
 
@@ -62,12 +61,12 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 
 ## 5. Hallazgos y decisiones pendientes
 
-1. **Privilegios explícitos añadidos:** la migración incluye REVOKE/GRANT para anon y authenticated. Falta ejecutar y comprobar el comportamiento real en Supabase.
-2. **Alta transaccional:** la RPC `create_restaurant_with_owner` crea restaurante y membresía owner en una sola transacción usando `auth.uid()`. Se reforzó la validación de nombre (2–120 caracteres), slug, zona horaria existente y descripción (máximo 2000 caracteres). La unicidad del slug la impone la tabla. Aún no se ejecutó la función en PostgreSQL; hay que comprobar propietario/ACL y rollback en Supabase de pruebas.
+1. **Privilegios explícitos:** los REVOKE/GRANT y las policies RLS de las cinco migraciones se aplicaron y probaron en PostgreSQL 16 CI. Falta comprobar los privilegios efectivos en Supabase real.
+2. **Alta transaccional:** la RPC `create_restaurant_with_owner` crea restaurante y membresía owner en una sola transacción usando `auth.uid()`. Se reforzó la validación de nombre (2–120 caracteres), slug, zona horaria existente y descripción (máximo 2000 caracteres). La unicidad del slug la impone la tabla. Se aplicó y probó en PostgreSQL CI; falta probar sesiones Auth reales y el rollback en Supabase de pruebas.
 3. **Membresías:** la migración 0003 añade una policy de lectura para owner/admin/manager activos, limitada a su propio restaurante. La policy de lectura de la propia fila permanece para todos los usuarios autenticados. CI PostgreSQL comprobó owner y manager dentro de su tenant y denegó el acceso cruzado; Supabase Auth real sigue pendiente.
 4. **Roles:** los roles iniciales están codificados en un CHECK y en las policies. Los permisos configurables se diseñarán después, sin aceptar roles enviados por el cliente como prueba de autorización.
 5. **Storage:** la migración `0004_restaurant_public_storage.sql` configura el bucket público `restaurant-public` y policies para que solo owner/admin/manager activos puedan listar por SQL, subir, reemplazar o borrar objetos en rutas de su tenant. La descarga pública se realiza por URL; quien conozca una URL puede ver la imagen. No hay SELECT SQL anónimo ni listado anónimo. La simulación Storage de CI no reproduce el servicio real; la compatibilidad y los límites MIME/tamaño deben verificarse en Supabase de pruebas. Diseño detallado: `database/documentation/STORAGE_ACCESS_DESIGN.md`.
-6. **Tenant inmutable:** se añadieron triggers `categories_restaurant_id_immutable` y `products_restaurant_id_immutable` para impedir cambiar `restaurant_id` después de crear una fila, incluso cuando una persona tenga membresía en ambos restaurantes. Debe probarse en el entorno de pruebas.
+6. **Tenant inmutable:** los triggers `categories_restaurant_id_immutable` y `products_restaurant_id_immutable` impiden cambiar `restaurant_id` después de crear una fila, incluso cuando una persona tenga membresía en ambos restaurantes. La prueba negativa pasó en PostgreSQL CI.
 7. **Borrado:** las FK actuales permiten eliminar un restaurante y sus miembros/categorías/productos en cascada. El borrado de restaurantes no está concedido al cliente; falta definir retención, cierre y eliminación administrativa.
 8. **Auditoría:** la migración `0005_audit_log.sql` crea un historial append-only para cambios de restaurantes, membresías, categorías y productos. Solo owner/admin pueden leerlo; usuarios autenticados no tienen INSERT/UPDATE/DELETE directo. Los triggers guardan una lista permitida de campos y no copian tokens, direcciones ni datos de pago. La retención automática no está habilitada; el criterio propuesto está documentado en `database/documentation/DATA_RETENTION_AND_AUDIT.md`.
 9. **Datos sensibles:** clientes, direcciones, pedidos, pagos y ganancias no forman parte de esta migración. Deben tener políticas propias; nunca heredar automáticamente reglas de catálogo público.
@@ -81,7 +80,10 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 - Confirmar que employee no puede mutar catálogo y manager sí.
 - Confirmar que un usuario anónimo solo ve catálogos activos de tiendas publicadas.
 - Probar la creación atómica restaurante + owner.
-- Definir el modelo de acceso de NestJS (JWT de usuario o service role protegido).
-- Diseñar y probar policies de Storage antes de habilitar carga de imágenes.
+- Mantener el modelo de acceso de NestJS basado en JWT del usuario y probarlo con Auth real.
+- Crear el bucket desde Supabase Storage Dashboard/API con los límites previstos antes de aplicar la migración 0004.
+- Probar la subida/lectura/eliminación desde el servicio Storage real con sesiones Auth.
 
-**Estado de CI (6 de diciembre de 2026):** GitHub Actions ha aprobado la instalación, 5/5 pruebas de `AuthGuard` y `nest build`. PostgreSQL 16 CI aplicó migraciones 0001–0004 y aprobó las pruebas base de RLS; el job más reciente añadió casos de Storage, pero su primera ejecución detectó un error en los datos de prueba (se usó un UUID fijo en lugar del UUID generado para el restaurante). Se corrigieron las pruebas para obtener los UUID por slug. La migración 0005 y las pruebas de auditoría se añadieron después y todavía deben pasar una ejecución completa. Estas pruebas usan simulaciones mínimas de Auth y Storage; no sustituyen Supabase real.\n\n**Supabase todavía no debe conectarse.** Faltan la aprobación de CI de Storage/auditoría y la validación posterior en un proyecto de pruebas con Supabase real. Se avisará expresamente cuando sea el momento.
+**Estado de CI (6 de diciembre de 2026):** GitHub Actions aprobó la instalación, 5/5 pruebas de `AuthGuard` y `nest build`. PostgreSQL 16 CI aplicó migraciones 0001–0005 y aprobó pruebas de aislamiento RLS, equipo, Storage y auditoría. Los logs contienen `PostgreSQL SQL/RLS integration checks passed`, `PostgreSQL Storage policy integration checks passed` y `PostgreSQL audit log integration checks passed`. Ejecución: [47645933589](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47645933589). La simulación mínima de Auth/Storage no sustituye las pruebas con los servicios reales de Supabase.
+
+**Supabase todavía no está conectado.** Antes de conectar el frontend se debe crear el bucket desde Storage Dashboard/API, aplicar las migraciones en orden y probar las políticas y Auth con usuarios reales en un proyecto de pruebas. La migración 0004 solo instala policies y comprueba la configuración del bucket; no modifica las tablas internas de Storage. La migración 0005 mantiene auditoría append-only y no activa purga automática.
