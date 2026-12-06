@@ -6,7 +6,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Definir objetivo, arquitectura y decisiones funcionales principales.
 - [x] Crear documentación de arquitectura, roadmap y estado.
 - [x] Mantener el trabajo y los cambios directamente en GitHub desde el teléfono.
-- [x] Revisar y actualizar documentación tras la etapa de CI PostgreSQL.
+- [x] Registrar diseño de acceso inicial a Supabase Storage.
 - [ ] Definir convenciones de commits y ramas.
 
 ## B. Frontend
@@ -20,34 +20,30 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [ ] Conectar catálogo con API y persistencia real.
 
 ## C. Backend
-- [x] Registrar estructura mínima inicial de NestJS en GitHub.
+- [x] Registrar estructura inicial de NestJS.
+- [x] Crear AuthGuard que valida JWT con Supabase Auth (5 pruebas aprobadas en CI).
+- [x] Crear cliente Supabase por petición que reenvía el JWT del usuario.
 - [ ] Completar módulos y configuración de NestJS.
-- [x] Crear guard inicial de autenticación que valida JWT con Supabase Auth (pendiente de instalación, build y pruebas).
-- [ ] Implementar autorización por restaurante, rol y permiso.
-- [x] Diseñar RPC para alta transaccional de restaurante + owner (migración 0002 propuesta; pendiente de ejecutar y probar).
-- [ ] Crear pruebas unitarias y de integración.
+- [ ] Implementar autorización por restaurante, rol y permiso en endpoints.
+- [x] Diseñar RPC de alta transaccional de restaurante + owner (migración 0002; probada en PostgreSQL CI).
+- [ ] Probar guard JWT y cliente Supabase por petición con Auth real y peticiones concurrentes.
 
 ## D. Base de datos y seguridad
-- [x] Proponer esquema multi-tenant inicial: restaurantes, miembros, categorías y productos.
-- [x] Crear migración SQL inicial versionada (no ejecutada).
-- [x] Documentar el modelo de datos.
-- [x] Añadir privilegios explícitos mínimos para anon/authenticated en la migración (pendiente de validación real).
-- [x] Impedir que categorías y productos cambien de restaurante después de crearse mediante triggers (pendiente de prueba).
-- [x] Documentar threat model, matriz de permisos y hallazgos RLS.
-- [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
-- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.\n- [x] Preparar entorno PostgreSQL 16 de CI con simulación mínima de Supabase Auth y pruebas SQL/RLS (ejecución aprobada).
-- [x] Revisar estáticamente las migraciones 0001/0002 y reforzar validaciones de entrada de la RPC de alta.\n- [ ] Ejecutar migraciones y validar privilegios efectivos en Supabase de pruebas.
-- [x] Corregir delimitadores SQL de funciones en la migración 0001.
-- [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner y validaciones de nombre, slug, zona horaria y descripción (no ejecutada).
-- [x] Documentar flujo JWT de usuario y acceso a Supabase desde NestJS.
-- [ ] Revisar la primera ejecución de pruebas SQL/RLS en PostgreSQL CI; corregir errores y repetir.\n- [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales en Supabase de pruebas.
-- [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
-- [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
-- [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; aprobadas por GitHub Actions).
-- [x] Configurar GitHub Actions para instalar dependencias, ejecutar pruebas y compilar backend.\n- [x] Verificar GitHub Actions: instalación correcta, 5/5 pruebas aprobadas y `nest build` correcto. Lint queda pendiente de configurar con ESLint flat config.
-- [ ] Investigar las 21 vulnerabilidades moderadas notificadas por npm durante la instalación; distinguir dependencias de producción y desarrollo y corregir las vulnerables sin romper build/tests.\n- [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
-- [ ] Diseñar y probar políticas de Supabase Storage.
-- [ ] Definir auditoría, retención y ciclo de vida de eliminación.
+- [x] Crear esquema multi-tenant inicial: restaurantes, miembros, categorías y productos.
+- [x] Crear migración 0001 con grants, RLS, integridad y tenant inmutable.
+- [x] Crear migración 0002 con RPC de alta atómica y validaciones.
+- [x] Crear migración 0003 para lectura de miembros por owner/admin/manager solo dentro de su tenant.
+- [x] Crear consultas de auditoría SQL de solo lectura.
+- [x] Crear PostgreSQL 16 CI con simulación mínima de Supabase Auth.
+- [x] Aplicar migraciones 0001/0002/0003 y aprobar pruebas SQL/RLS en CI.
+- [x] Comprobar en CI propietario de confianza, SECURITY DEFINER, search_path vacío y EXECUTE de funciones sensibles.
+- [x] Comprobar aislamiento multi-tenant, permisos de employee/manager, visibilidad de equipo y restricciones de integridad.
+- [x] Diseñar política de acceso para imágenes públicas de restaurantes en Storage (documentación; no implementada).
+- [ ] Crear migración Supabase Storage y políticas de escritura por restaurante.
+- [ ] Añadir pruebas de Storage al PostgreSQL CI y ejecutarlas.
+- [ ] Diseñar bucket privado separado para documentos sensibles cuando exista ese módulo.
+- [ ] Definir auditoría, retención, cierre y ciclo de vida de eliminación.
+- [ ] Validar grants, RLS, Storage y RPC con Supabase Auth real en un proyecto de pruebas.
 - [ ] Crear proyecto Supabase y aplicar migraciones solo después de aprobar seguridad.
 - [ ] Crear datos semilla de desarrollo y documentar restauración.
 
@@ -70,10 +66,13 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [ ] Definir recibos y requisitos de facturación fiscal.
 
 ## F. Calidad y publicación
+- [x] Configurar GitHub Actions para instalar dependencias, ejecutar pruebas unitarias, compilar backend y probar migraciones/RLS.
+- [x] Verificar 5/5 pruebas de AuthGuard, build NestJS y job PostgreSQL/RLS.
+- [x] Comprobar que la auditoría de dependencias de producción reporta 0 vulnerabilidades; permanecen avisos moderados en dependencias de desarrollo.
+- [ ] Configurar ESLint/lint para backend.
 - [ ] Pruebas completas de flujos de cliente y restaurante.
-- [ ] Pruebas de seguridad multi-tenant y autorización.
+- [ ] Pruebas de seguridad multi-tenant y autorización en Supabase real.
 - [ ] Pruebas responsive, accesibilidad y rendimiento.
-- [x] Crear workflow de GitHub Actions para instalar dependencias, ejecutar pruebas unitarias y compilar el backend (primera ejecución pendiente).
 - [ ] Preparar secretos y variables de entorno sin subirlos al repositorio.
 - [ ] Desplegar frontend/backend en Render.
 - [ ] Configurar Supabase y dominios de producción.
@@ -81,6 +80,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Siguiente paso:** diseñar y probar políticas de Storage y auditoría/ciclo de vida. Después validar Auth, grants y RLS en un proyecto Supabase de pruebas. La CI PostgreSQL está aprobada, pero no sustituye las pruebas reales. Supabase todavía no está conectado. Avisar expresamente al usuario cuando esté listo: **«Ya es momento de conectar Supabase»**.
+Implementar la migración de Supabase Storage para el bucket público de imágenes, con rutas tenant-scoped y permisos de escritura para owner/admin/manager; añadir pruebas negativas y positivas en CI. Después definir auditoría y ciclo de vida. Supabase todavía no está conectado y no debe conectarse hasta completar la revisión y las pruebas reales. Cuando esté listo se avisará expresamente: **«Ya es momento de conectar Supabase»**.
 
-No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
+Mantener el trabajo desde el teléfono y GitHub. No pedir comandos locales ni conexión con laptop. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
