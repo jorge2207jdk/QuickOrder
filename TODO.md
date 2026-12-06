@@ -32,8 +32,10 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Crear migración SQL inicial versionada (no ejecutada).
 - [x] Documentar el modelo de datos.
 - [x] Añadir privilegios explícitos mínimos para anon/authenticated en la migración (pendiente de validación real).
+- [x] Impedir que categorías y productos cambien de restaurante después de crearse mediante triggers (pendiente de prueba).
 - [x] Documentar threat model, matriz de permisos y hallazgos RLS.
 - [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
+- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones y triggers.
 - [ ] Revisar el SQL completo y validar privilegios efectivos en Supabase de pruebas.
 - [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
 - [ ] Definir y probar el modelo de acceso de NestJS (JWT de usuario o service role protegido).
@@ -72,6 +74,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Revisar y validar la migración SQL y el plan RLS en un entorno de pruebas.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Preparar el entorno de pruebas y validar la migración SQL, incluyendo los triggers que hacen inmutable el restaurante propietario de cada categoría/producto.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
