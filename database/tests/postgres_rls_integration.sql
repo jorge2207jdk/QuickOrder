@@ -187,8 +187,52 @@ select public.test_assert(
   (select count(*) = 0 from public.restaurant_members where restaurant_id = :'restaurant_b_id'::uuid),
   'Manager no puede listar miembros de un restaurante ajeno B'
 );
+insert into public.categories (restaurant_id, name)
+values (:'restaurant_c_id'::uuid, 'Categoría creada por manager');
+update public.products
+set price = 16
+where id = 'cccccccc-0000-4000-8000-000000000001';
+select public.test_assert(
+  (select count(*) = 1 from public.categories
+   where restaurant_id = :'restaurant_c_id'::uuid
+     and name = 'Categoría creada por manager'),
+  'Manager activo puede crear categorías en su restaurante'
+);
+select public.test_assert(
+  (select price = 16 from public.products
+   where id = 'cccccccc-0000-4000-8000-000000000001'),
+  'Manager activo puede actualizar productos en su restaurante'
+);
+select public.test_expect_sqlstate(
+  format('insert into public.categories (restaurant_id, name) values (%L::uuid, %L)', :'restaurant_a_id', 'Manager en tenant ajeno'),
+  '42501'
+);
 select public.test_expect_sqlstate(
   format('insert into public.categories (restaurant_id, name) values (%L::uuid, %L)', :'restaurant_a_id', 'Categoría no permitida'),
+  '42501'
+);
+reset role;
+
+-- Una membresía desactivada debe perder acceso al catálogo inmediatamente.
+reset role;
+update public.restaurant_members
+set is_active = false
+where restaurant_id = :'restaurant_a_id'::uuid
+  and user_id = '33333333-3333-4333-8333-333333333333';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', false);
+select public.test_assert(
+  (select count(*) = 0 from public.categories
+   where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'La membresía inactiva pierde lectura del catálogo de A'
+);
+select public.test_assert(
+  (select count(*) = 1 from public.categories
+   where restaurant_id = :'restaurant_c_id'::uuid),
+  'El usuario conserva acceso al restaurante C donde sigue siendo manager'
+);
+select public.test_expect_sqlstate(
+  format('insert into public.categories (restaurant_id, name) values (%L::uuid, %L)', :'restaurant_a_id', 'Membresía inactiva'),
   '42501'
 );
 reset role;
