@@ -2,6 +2,7 @@ import { UnauthorizedException } from "@nestjs/common";
 import { ExecutionContext } from "@nestjs/common";
 import { AuthGuard } from "./auth.guard";
 import { SupabaseService } from "../supabase/supabase.service";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("AuthGuard", () => {
   const verifiedUser = {
@@ -9,7 +10,7 @@ describe("AuthGuard", () => {
     email: "user@example.com",
   };
 
-  let supabaseService: jest.Mocked<Pick<SupabaseService, "verifyAccessToken">>;
+  let supabaseService: { verifyAccessToken: ReturnType<typeof vi.fn> };
   let guard: AuthGuard;
 
   const createContext = (authorization?: string) => {
@@ -28,7 +29,7 @@ describe("AuthGuard", () => {
 
   beforeEach(() => {
     supabaseService = {
-      verifyAccessToken: jest.fn(),
+      verifyAccessToken: vi.fn(),
     };
     guard = new AuthGuard(supabaseService as unknown as SupabaseService);
   });
