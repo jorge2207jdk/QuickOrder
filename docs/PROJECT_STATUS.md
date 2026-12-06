@@ -1,7 +1,7 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** frontend inicial y revisión de seguridad del esquema multi-tenant  
+**Fase:** frontend inicial, seguridad multi-tenant y diseño de acceso NestJS–Supabase  
 **Estado de verificación:** los archivos están registrados en GitHub. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
 
 ## 1. Objetivo y decisiones principales
@@ -55,13 +55,17 @@ La FK compuesta de productos y categorías impide referenciar una categoría que
 
 La migración contiene funciones helper de membresía/rol, policies RLS, privilegios explícitos mínimos para `anon` y `authenticated`, y triggers que impiden cambiar el `restaurant_id` de categorías/productos después de crearlos. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
 
-**La migración no se ha ejecutado ni probado. No existe todavía un proyecto Supabase conectado.**
+**Las migraciones 0001 y 0002 no se han ejecutado ni probado. No existe todavía un proyecto Supabase conectado.** La migración 0001 tuvo un problema de delimitadores en una función PL/pgSQL; se corrigió en GitHub, pero aún requiere validación sintáctica en PostgreSQL.
 
 ## 5. Revisión de seguridad añadida
 
 - `database/documentation/SECURITY_AND_RLS_REVIEW.md`: amenazas, límites de confianza, grants, matriz de autorización y decisiones pendientes.
 - `database/tests/RLS_ISOLATION_TEST_PLAN.md`: casos de lectura/escritura e integridad para dos restaurantes y usuarios de distintos roles.
-- `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, triggers y claves foráneas después de aplicar la migración en un entorno de pruebas.
+- `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, RPC, triggers y claves foráneas después de aplicar las migraciones en un entorno de pruebas.
+- `database/migrations/0002_create_restaurant_with_owner.sql`: RPC propuesta que crea restaurante y membresía owner de forma atómica usando `auth.uid()`.
+- `docs/AUTHENTICATION_AND_SUPABASE_ACCESS.md`: flujo JWT del usuario entre React, NestJS y Supabase; cliente por petición y reglas para secretos.
+
+Decisión de acceso definida: NestJS validará el JWT con Supabase Auth y reenviará el JWT del usuario en un cliente Supabase asociado a esa petición. Así RLS evalúa `auth.uid()` para el usuario real. No se usará `service_role` para operaciones normales. El diseño está documentado, pero no implementado.
 
 Puntos importantes pendientes:
 
@@ -70,10 +74,10 @@ Puntos importantes pendientes:
 3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
 4. Probar que employee no modifica catálogo y manager sí.
 5. Probar que ni siquiera un usuario manager de dos restaurantes puede transferir una fila cambiando su `restaurant_id`.
-5. Definir cómo NestJS accede a Supabase: JWT del usuario o service role protegido. Si se usa service role, la clave solo estará en el servidor y NestJS debe autorizar explícitamente cada operación.
-6. Implementar alta de restaurante y membresía owner en una transacción atómica.
-7. Diseñar policies de Storage antes de habilitar imágenes.
-8. Definir auditoría y ciclo de vida de eliminación.
+7. Implementar y probar en NestJS el guard que valida JWT con Supabase Auth y el cliente Supabase ligado al token de cada petición.
+8. Ejecutar y probar la RPC de alta atómica de restaurante + owner.
+9. Diseñar policies de Storage antes de habilitar imágenes.
+10. Definir auditoría y ciclo de vida de eliminación.
 
 ## 6. Seguridad y secretos
 
@@ -92,7 +96,7 @@ No crear el proyecto ni ejecutar la migración todavía. Primero se debe complet
 
 ## 8. Próximo paso exacto
 
-Crear el proyecto Supabase de pruebas cuando se autorice esa etapa; aplicar allí la migración y usar `database/tests/rls_security_audit.sql` junto con el plan de pruebas RLS. Antes de crear ese proyecto, completar una última revisión de los permisos de acceso y decidir la estrategia de conexión NestJS. Después ejecutar los casos del plan RLS y registrar resultados observados. No marcar pruebas como completadas antes de ejecutarlas.
+Implementar en NestJS el guard JWT y el cliente Supabase por petición conforme a `docs/AUTHENTICATION_AND_SUPABASE_ACCESS.md`. Después de revisar esa implementación, crear el proyecto Supabase de pruebas, aplicar migraciones 0001/0002, ejecutar la auditoría SQL y probar RLS. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
 
 ## 9. Regla de continuidad
 
