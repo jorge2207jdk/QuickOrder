@@ -1,0 +1,80 @@
+# Plan de pruebas de aislamiento RLS — QuickOrder
+
+**Estado:** casos de prueba diseñados; no ejecutados.  
+**Objetivo:** demostrar que ningún usuario puede leer o modificar datos de otro restaurante.
+
+## 1. Datos de prueba requeridos
+
+Crear desde Supabase Auth (no insertar usuarios ficticios directamente en `auth.users`):
+
+- Usuario A: owner del Restaurante A.
+- Usuario A2: employee activo del Restaurante A.
+- Usuario A3: employee inactivo del Restaurante A.
+- Usuario B: manager del Restaurante B.
+- Usuario C: sin membresía en ningún restaurante.
+- Cliente anónimo: sin sesión.
+
+Crear en cada restaurante una categoría y dos productos: uno activo y otro inactivo. Publicar Restaurante A y mantener Restaurante B sin publicar; repetir luego invirtiendo el estado de publicación para cubrir ambos escenarios.
+
+## 2. Casos de lectura
+
+| ID | Sesión | Acción | Resultado esperado |
+|---|---|---|---|
+| R01 | anon | Leer Restaurante A publicado | Permitido |
+| R02 | anon | Leer Restaurante B no publicado | No devuelve filas |
+| R03 | anon | Leer categorías/productos activos de A | Permitido |
+| R04 | anon | Leer productos inactivos de A | No devuelve filas |
+| R05 | anon | Leer miembros | Denegado por privilegios |
+| R06 | Usuario A | Leer filas de A | Permitido |
+| R07 | Usuario A | Intentar leer filas privadas de B | No devuelve filas |
+| R08 | Usuario A3 inactivo | Leer datos privados de A | No devuelve filas |
+| R09 | Usuario C | Leer datos privados de A y B | No devuelve filas |
+| R10 | Usuario A2 employee | Leer catálogo interno de A | Permitido |
+
+## 3. Casos de escritura
+
+| ID | Sesión | Acción | Resultado esperado |
+|---|---|---|---|
+| W01 | anon | Insertar producto/categoría | Denegado |
+| W02 | Usuario A2 employee | Insertar/editar/eliminar producto | Denegado por RLS |
+| W03 | Usuario A2 employee | Insertar/editar/eliminar categoría | Denegado por RLS |
+| W04 | Usuario A owner | Crear/editar/eliminar producto de A | Permitido |
+| W05 | Usuario B manager | Crear/editar/eliminar categoría de B | Permitido |
+| W06 | Usuario A | Insertar producto con restaurant_id de B | Denegado |
+| W07 | Usuario A | Actualizar una fila de A para asignarle restaurant_id de B | Denegado salvo que el usuario también tenga autorización explícita en B; comprobar y decidir si se bloquea siempre |
+| W08 | Usuario A | Cambiar is_active de un producto de B | No debe modificar filas |
+| W09 | Usuario A3 inactivo | Escribir en A | Denegado |
+
+## 4. Integridad entre restaurantes
+
+- Crear una categoría en A y un producto en B que intente referenciarla: la FK compuesta debe rechazarlo.
+- Eliminar una categoría que todavía tiene productos: debe rechazarse por ON DELETE RESTRICT.
+- Intentar duplicar el nombre de una categoría en el mismo restaurante: debe rechazarse.
+- Repetir el mismo nombre en restaurantes distintos: debe permitirse.
+
+## 5. Prueba de alta de restaurante
+
+A través del endpoint de NestJS (cuando exista):
+
+1. Usuario autenticado solicita crear restaurante.
+2. Backend valida JWT y datos.
+3. Backend crea restaurante y owner membership en una única transacción.
+4. Forzar un error al crear la membresía y confirmar que tampoco queda creado el restaurante.
+5. Usuario no autenticado intenta el endpoint: debe recibir 401.
+6. Usuario autenticado intenta asignar el rol owner a otro usuario o crear membresías arbitrarias: debe rechazarse.
+
+No se debe probar esta operación usando llamadas desde React con service role.
+
+## 6. Cómo registrar resultados
+
+Para cada caso registrar:
+
+- ID del caso.
+- Usuario/rol usado.
+- Consulta o endpoint probado.
+- Resultado esperado.
+- Resultado observado.
+- Captura/log sin tokens ni secretos.
+- Estado: aprobado, fallido o bloqueado.
+
+Una prueba que no se haya ejecutado debe permanecer como pendiente. No marcar esta etapa completa solo porque el documento exista.
