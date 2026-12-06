@@ -6,7 +6,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Definir objetivo, arquitectura y decisiones funcionales principales.
 - [x] Crear documentación de arquitectura, roadmap y estado.
 - [x] Mantener el trabajo y los cambios directamente en GitHub desde el teléfono.
-- [ ] Revisar y actualizar documentación al final de cada etapa.
+- [x] Revisar y actualizar documentación tras la etapa de CI PostgreSQL.
 - [ ] Definir convenciones de commits y ramas.
 
 ## B. Frontend
@@ -35,7 +35,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Impedir que categorías y productos cambien de restaurante después de crearse mediante triggers (pendiente de prueba).
 - [x] Documentar threat model, matriz de permisos y hallazgos RLS.
 - [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
-- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.\n- [x] Preparar entorno PostgreSQL de CI con simulación mínima de Supabase Auth y pruebas SQL/RLS (primera ejecución pendiente).
+- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.\n- [x] Preparar entorno PostgreSQL 16 de CI con simulación mínima de Supabase Auth y pruebas SQL/RLS (ejecución aprobada).
 - [x] Revisar estáticamente las migraciones 0001/0002 y reforzar validaciones de entrada de la RPC de alta.\n- [ ] Ejecutar migraciones y validar privilegios efectivos en Supabase de pruebas.
 - [x] Corregir delimitadores SQL de funciones en la migración 0001.
 - [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner y validaciones de nombre, slug, zona horaria y descripción (no ejecutada).
@@ -81,6 +81,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Revisar la nueva ejecución de GitHub Actions:** ahora también aplica las migraciones 0001/0002 en PostgreSQL 16 y ejecuta pruebas de aislamiento RLS con una simulación mínima de Supabase Auth. Si pasa, corregir cualquier hallazgo restante y luego repetir las pruebas en un proyecto Supabase real. Esta simulación no equivale a validar Supabase. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Siguiente paso:** completar el modelo de acceso de lectura del equipo (membresías), definir políticas de Storage y auditoría/ciclo de vida. Después validar Auth, grants y RLS en un proyecto Supabase de pruebas. La CI PostgreSQL está aprobada, pero no sustituye las pruebas reales. Supabase todavía no está conectado. Avisar expresamente al usuario cuando esté listo: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
