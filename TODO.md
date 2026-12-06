@@ -16,8 +16,9 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 - [x] Instalar/verificar Node.js, npm y Git en Windows.
 - [x] Crear carpeta local `C:\QuickOrder`.
 - [x] Crear estructura inicial de carpetas frontend/backend/database/docs.
-- [~] Generar proyecto React + TypeScript con Vite; el asistente se inició, pero se canceló durante `Installing dependencies with npm`.
-- [ ] Inspeccionar `frontend/` y confirmar que el scaffolding está completo.
+- [x] Crear estructura base de React + TypeScript + Vite directamente en GitHub (archivos fuente y configuración registrados; no ejecutados todavía).
+- [x] Crear punto de entrada, App inicial, estilos y configuración de Vite en GitHub.
+- [ ] Revisar/ajustar versiones de dependencias y comprobar instalación/build en un entorno de ejecución.
 - [ ] Ejecutar `npm install` en frontend y esperar a que finalice.
 - [ ] Ejecutar `npm run dev` y comprobar la página en el navegador.
 - [ ] Configurar Tailwind CSS.
@@ -26,7 +27,8 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## C. Backend
 
-- [ ] Crear proyecto NestJS dentro de `backend/`.
+- [x] Crear estructura base de NestJS en GitHub (package.json, tsconfig, main.ts y AppModule; aún sin instalación/build).
+- [ ] Completar módulos NestJS y comprobar instalación/build.
 - [ ] Configurar validación, manejo de errores, configuración y logs.
 - [ ] Integrar Supabase Auth y validación de JWT.
 - [ ] Crear módulos NestJS y límites entre dominios.
@@ -78,10 +80,6 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Inspeccionar la carpeta frontend antes de continuar.** En la terminal integrada de VS Code, desde `C:\QuickOrder`, ejecutar:
+**Continuar construyendo el frontend directamente en GitHub desde el teléfono.** La base inicial ya está creada. El siguiente trabajo será preparar la estructura de módulos, componentes compartidos, rutas y estilos/Tailwind, manteniendo claro qué está escrito y qué ha sido realmente ejecutado y probado.
 
-```powershell
-Get-ChildItem frontend -Force
-```
-
-No repetir `npm create vite` ni borrar archivos hasta revisar ese resultado.
+No se debe pedir al usuario conectar la laptop ni ejecutar comandos locales mientras siga vigente su preferencia de trabajar únicamente desde el teléfono y GitHub.
