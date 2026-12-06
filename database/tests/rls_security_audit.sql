@@ -104,3 +104,72 @@ order by con.conname;
 --   usar search_path vacío y no conceder EXECUTE a PUBLIC/anon.
 -- - Deben existir los triggers de inmutabilidad y la FK compuesta de products.
 -- Si algún resultado no coincide, detener la integración y revisar.
+
+-- 8) Bucket público, límites y tipos permitidos.
+select
+  id,
+  name,
+  public,
+  file_size_limit,
+  allowed_mime_types
+from storage.buckets
+where id = 'restaurant-public';
+
+-- 9) Policies de Storage y estado RLS.
+select
+  schemaname,
+  tablename,
+  policyname,
+  roles,
+  cmd,
+  qual,
+  with_check
+from pg_policies
+where schemaname = 'storage'
+  and tablename = 'objects'
+  and policyname like 'quickorder_restaurant_images_%'
+order by policyname;
+
+select
+  c.relrowsecurity as storage_objects_rls_enabled,
+  c.relforcerowsecurity as storage_objects_rls_forced
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'storage'
+  and c.relname = 'objects';
+
+-- 10) Auditoría append-only y permisos.
+select
+  c.relrowsecurity as audit_logs_rls_enabled,
+  c.relforcerowsecurity as audit_logs_rls_forced,
+  has_table_privilege('anon', 'public.audit_logs', 'SELECT') as anon_can_read,
+  has_table_privilege('authenticated', 'public.audit_logs', 'SELECT') as authenticated_can_read,
+  has_table_privilege('authenticated', 'public.audit_logs', 'INSERT') as authenticated_can_insert,
+  has_table_privilege('authenticated', 'public.audit_logs', 'UPDATE') as authenticated_can_update,
+  has_table_privilege('authenticated', 'public.audit_logs', 'DELETE') as authenticated_can_delete
+from pg_class c
+where c.oid = 'public.audit_logs'::regclass;
+
+select
+  event_object_table as table_name,
+  trigger_name,
+  event_manipulation,
+  action_timing
+from information_schema.triggers
+where trigger_schema = 'public'
+  and trigger_name in (
+    'restaurants_audit_log',
+    'restaurant_members_audit_log',
+    'categories_audit_log',
+    'products_audit_log'
+  )
+order by event_object_table, trigger_name;
+
+-- Interpretación adicional:
+-- - Storage debe mostrar el bucket público con 5 MiB y MIME JPEG/PNG/WebP.
+-- - Las cuatro policies quickorder_restaurant_images_* deben existir.
+-- - No debe existir listado anónimo SQL de storage.objects; la descarga pública
+--   se realiza mediante las URLs del bucket público.
+-- - audit_logs debe tener RLS y SELECT solo para authenticated, filtrado por owner/admin.
+-- - authenticated no debe tener INSERT/UPDATE/DELETE directo sobre audit_logs.
+-- - write_audit_log() no debe ser ejecutable directamente por anon/authenticated.
