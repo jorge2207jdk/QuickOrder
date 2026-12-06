@@ -7,12 +7,15 @@ create extension if not exists pgcrypto;
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
-as $$
+set search_path = ''
+as $function$
 begin
   new.updated_at = now();
   return new;
 end;
-$$;
+$function$;
+
+revoke all on function public.set_updated_at() from public;
 
 create table public.restaurants (
   id uuid primary key default gen_random_uuid(),
@@ -83,7 +86,7 @@ create or replace function public.prevent_restaurant_id_change()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $function$
 begin
   if new.restaurant_id is distinct from old.restaurant_id then
     raise exception 'restaurant_id cannot be changed after record creation'
@@ -91,7 +94,7 @@ begin
   end if;
   return new;
 end;
-$;
+$function$;
 
 revoke all on function public.prevent_restaurant_id_change() from public;
 
