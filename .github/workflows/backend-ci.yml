@@ -49,7 +49,7 @@ jobs:
         run: npm run typecheck
 
       - name: Run unit tests
-        run: npm test -- --runInBand
+        run: npm test
 
       - name: Build backend
         run: npm run build
