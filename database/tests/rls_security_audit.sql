@@ -175,3 +175,23 @@ order by event_object_table, trigger_name;
 -- - audit_logs debe tener RLS y SELECT solo para authenticated, filtrado por owner/admin.
 -- - authenticated no debe tener INSERT/UPDATE/DELETE directo sobre audit_logs.
 -- - write_audit_log() no debe ser ejecutable directamente por anon/authenticated.
+
+-- 11) Grants por columna: columnas internas no deben estar disponibles a clientes.
+select
+  table_name,
+  column_name,
+  grantee,
+  privilege_type
+from information_schema.column_privileges
+where table_schema = 'public'
+  and table_name in ('restaurants', 'categories', 'products')
+  and grantee in ('anon', 'authenticated')
+order by table_name, grantee, column_name, privilege_type;
+
+-- Columnas que no deben tener SELECT para anon/authenticated.
+select
+  has_column_privilege('anon', 'public.restaurants', 'created_by', 'SELECT') as anon_reads_restaurant_creator,
+  has_column_privilege('authenticated', 'public.restaurants', 'created_by', 'SELECT') as authenticated_reads_restaurant_creator,
+  has_column_privilege('anon', 'public.products', 'sku', 'SELECT') as anon_reads_product_sku,
+  has_column_privilege('authenticated', 'public.products', 'sku', 'SELECT') as authenticated_reads_product_sku,
+  has_column_privilege('authenticated', 'public.products', 'created_at', 'SELECT') as authenticated_reads_product_created_at;
