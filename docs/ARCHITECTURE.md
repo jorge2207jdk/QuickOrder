@@ -9,11 +9,11 @@ Cliente web (React)
        v
 API NestJS
        |
-       +---- Supabase Auth (validación de identidad)
+       +---- Supabase Auth (validación del JWT del usuario)
        |
-       +---- PostgreSQL (datos de negocio)
+       +---- Supabase PostgreSQL (cliente ligado al JWT; RLS)
        |
-       +---- Supabase Storage (archivos)
+       +---- Supabase Storage (políticas por usuario/restaurante)
 ```
 
 ## Responsabilidades
@@ -28,7 +28,9 @@ API NestJS
 ### Backend NestJS
 
 - Exponer API modular.
-- Validar identidad, pertenencia al restaurante y permisos.
+- Validar el JWT con Supabase Auth; reenviar el JWT del usuario al cliente Supabase de esa petición para que PostgreSQL aplique RLS.
+- Validar pertenencia al restaurante y permisos antes de cada operación.
+- No utilizar service_role en operaciones normales ni compartir clientes con tokens de distintos usuarios.
 - Aplicar reglas de pedidos, precios, promociones e inventario.
 - Registrar acciones sensibles y evitar operaciones duplicadas.
 
@@ -37,7 +39,7 @@ API NestJS
 - PostgreSQL como almacenamiento persistente.
 - Auth para identidad y sesiones.
 - Storage para imágenes y documentos.
-- RLS como defensa adicional al aislamiento aplicado por la API.
+- RLS como defensa adicional y obligatoria. Las operaciones normales usan el JWT del usuario; las funciones privilegiadas se limitan a RPCs específicas y auditadas. La clave service_role no se expone al frontend ni se usa en el flujo normal.
 
 ## Multi-tenancy
 
