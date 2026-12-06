@@ -89,6 +89,29 @@ La función es `SECURITY DEFINER`, por lo que su propietario debe ser un rol de 
 8. Dos peticiones concurrentes de usuarios distintos: cada una opera con su propio JWT y no se cruzan identidades.
 9. Verificar que la clave service_role no aparece en frontend, logs ni repositorio.
 
-## 7. Estado
+## 7. Código inicial registrado en GitHub
 
-Esta decisión y la migración 0002 son propuestas versionadas. No se ha creado proyecto Supabase, no se ha ejecutado ninguna migración y no se ha implementado el guard/cliente de NestJS. La prueba real se realizará en un proyecto de pruebas antes de declarar esta etapa aprobada.
+Se creó una primera implementación en NestJS:
+
+- `backend/src/supabase/supabase.service.ts`: valida tokens con `auth.getUser(token)` y crea un cliente vinculado al JWT para cada petición.
+- `backend/src/supabase/supabase.module.ts`: registra el servicio.
+- `backend/src/auth/auth.guard.ts`: exige Bearer token, lo valida y adjunta el usuario verificado a la petición.
+- `backend/src/auth/auth.controller.ts`: expone `GET /api/auth/me` protegido para comprobar la identidad autenticada.
+- `backend/src/auth/auth.module.ts`: registra el guard y el controlador.
+- `backend/src/app.module.ts`: registra los módulos.
+- `backend/package.json`: incluye `@supabase/supabase-js`.
+- `backend/.env.example`: plantilla sin secretos reales.
+
+## 8. Estado y validación pendiente
+
+Esta es una primera implementación de base, no una integración verificada. No se ha ejecutado instalación de dependencias, compilación, pruebas ni conexión a Supabase. El endpoint `GET /api/auth/me` solo podrá responder cuando se configure un proyecto Supabase y se envíe un token válido.
+
+Antes de usarlo, comprobar:
+
+- El backend devuelve 401 sin token o con token inválido/expirado.
+- El backend devuelve el ID del usuario autenticado con token válido.
+- Dos peticiones simultáneas de usuarios diferentes no comparten clientes ni tokens.
+- Una consulta de datos se ejecuta con el JWT de ese usuario y respeta RLS.
+- No hay ninguna clave `service_role` en el código, frontend, logs ni repositorio.
+
+La migración 0002 sigue siendo propuesta y no ejecutada. La función RPC debe revisarse y probarse en Supabase antes de utilizarla desde NestJS.
