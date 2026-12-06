@@ -166,6 +166,18 @@ select public.test_assert(
   (select count(*) = 0 from public.restaurant_members where restaurant_id = :'restaurant_c_id'::uuid),
   'Owner A no puede listar miembros de un restaurante ajeno'
 );
+select public.test_expect_sqlstate(
+  'select created_by from public.restaurants',
+  '42501'
+);
+select public.test_expect_sqlstate(
+  'select sku from public.products',
+  '42501'
+);
+select public.test_expect_sqlstate(
+  'select created_at from public.products',
+  '42501'
+);
 
 -- Un empleado puede leer el catálogo interno, pero no modificarlo.
 reset role;
@@ -237,13 +249,21 @@ select public.test_expect_sqlstate(
 );
 reset role;
 
--- Un usuario owner de ambos restaurantes tampoco puede mover una categoría entre tenants.
+-- Un usuario cliente no puede cambiar el tenant; el trigger también se comprueba
+-- bajo el rol administrador de la base de datos para verificar la defensa adicional.
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 select public.test_expect_sqlstate(
   format('update public.categories set restaurant_id = %L::uuid where id = %L::uuid', :'restaurant_b_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  '42501'
+);
+reset role;
+select public.test_expect_sqlstate(
+  format('update public.categories set restaurant_id = %L::uuid where id = %L::uuid', :'restaurant_b_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
   '23514'
 );
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 select public.test_expect_sqlstate(
   format('select public.create_restaurant_with_owner(%L, %L)', 'Nombre inválido', 'Slug inválido!'),
   '22023'
