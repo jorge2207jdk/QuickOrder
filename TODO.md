@@ -35,16 +35,16 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Impedir que categorías y productos cambien de restaurante después de crearse mediante triggers (pendiente de prueba).
 - [x] Documentar threat model, matriz de permisos y hallazgos RLS.
 - [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
-- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones y triggers.
-- [ ] Revisar el SQL completo y validar privilegios efectivos en Supabase de pruebas.
+- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.
+- [x] Revisar estáticamente las migraciones 0001/0002 y reforzar validaciones de entrada de la RPC de alta.\n- [ ] Ejecutar migraciones y validar privilegios efectivos en Supabase de pruebas.
 - [x] Corregir delimitadores SQL de funciones en la migración 0001.
-- [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner (no ejecutada).
+- [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner y validaciones de nombre, slug, zona horaria y descripción (no ejecutada).
 - [x] Documentar flujo JWT de usuario y acceso a Supabase desde NestJS.
 - [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
 - [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
 - [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
-- [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; pendientes de ejecutar).
-- [ ] Revisar el resultado real de GitHub Actions y corregir errores de pruebas/build. Lint queda pendiente de configurar con ESLint flat config.
+- [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; aprobadas por GitHub Actions).
+- [x] Configurar GitHub Actions para instalar dependencias, ejecutar pruebas y compilar backend.\n- [x] Verificar GitHub Actions: instalación correcta, 5/5 pruebas aprobadas y `nest build` correcto. Lint queda pendiente de configurar con ESLint flat config.
 - [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
@@ -81,6 +81,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Consultar el primer resultado de GitHub Actions (instalación, pruebas y build de NestJS), corregir los errores que aparezcan y volver a ejecutar. Después continuar la revisión SQL/RLS antes de conectar Supabase.** Los archivos de seguridad y casos de prueba ya están documentados. GitHub Actions quedó preparado para ejecutarlos, pero aún no se ha confirmado ningún resultado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Continuar la revisión SQL/RLS:** la inspección estática de las migraciones 0001/0002 se ha realizado y la RPC de alta recibió validaciones adicionales. Falta ejecutar el SQL y las pruebas RLS en un proyecto Supabase de pruebas. GitHub Actions ya aprobó instalación, cinco pruebas y build del backend. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
