@@ -1,7 +1,7 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** estructura y primera interfaz del frontend  
+**Fase:** primera interfaz del frontend y diseño inicial del esquema de base de datos  
 **Estado general:** estructura inicial y pantallas conceptuales del panel y tienda creadas en GitHub. No se ha ejecutado instalación, lint ni build; la interfaz aún no está verificada en navegador.
 
 ## 1. Resumen ejecutivo
@@ -110,7 +110,7 @@ Es una base mínima de NestJS. Los módulos de negocio, autenticación y conexi�
 - `database/README.md`
 - `docs/ARCHITECTURE.md`
 
-No se han creado tablas ni migraciones todavía.
+Se creó una propuesta de esquema inicial y una migración SQL versionada para restaurantes, miembros, categorías y productos. Los archivos están en `database/migrations/0001_initial_multi_tenant.sql` y `database/documentation/INITIAL_DATA_MODEL.md`. El SQL todavía no se ha ejecutado ni validado en Supabase.
 
 ## 5. Entorno de desarrollo conocido
 
