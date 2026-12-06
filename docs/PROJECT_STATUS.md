@@ -1,8 +1,8 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** estructura inicial del código en GitHub  
-**Estado general:** scaffolding de frontend y backend creado en el repositorio; todavía no hay instalación de dependencias ni ejecución/build verificados.
+**Fase:** estructura y primera interfaz del frontend  
+**Estado general:** estructura inicial y pantallas conceptuales del panel y tienda creadas en GitHub. No se ha ejecutado instalación, lint ni build; la interfaz aún no está verificada en navegador.
 
 ## 1. Resumen ejecutivo
 
@@ -96,7 +96,7 @@ Se añadieron archivos base para trabajar desde el repositorio, sin sincronizar 
 - `frontend/src/App.tsx`
 - `frontend/src/styles.css`
 
-Incluye una pantalla inicial de bienvenida adaptable y estilos base con soporte inicial para preferencia de tema del sistema. Tailwind todavía no está configurado.
+Se sustituyó la pantalla de bienvenida por una primera estructura navegable: layout administrativo con barra lateral oscura, resumen con métricas ilustrativas, navegación para módulos previstos y vista conceptual de tienda en `/tienda-demo`. Se añadió `react-router-dom` como dependencia. Los módulos secundarios son marcadores de posición; no tienen lógica real ni datos conectados. Los estilos usan CSS propio; Tailwind todavía no está configurado. Se incluyeron reglas responsive y de preferencia de tema del sistema, pendientes de comprobación visual.
 
 ### Backend
 - `backend/package.json`
@@ -143,7 +143,7 @@ No volver a ejecutar a ciegas el generador de Vite: la carpeta `frontend/` ya ex
 
 Si faltan archivos de Vite o el estado quedó inconsistente, diagnosticar antes de regenerar. No borrar la carpeta ni elegir opciones destructivas sin respaldo y confirmación.
 
-## 7. Seguridad y reglas de trabajo
+## 8. Seguridad y reglas de trabajo
 
 - Nunca guardar secretos, claves privadas, contraseñas ni archivos `.env` en Git.
 - Crear un `.env.example` con nombres de variables y valores ficticios/indicativos, nunca secretos reales.
@@ -154,14 +154,14 @@ Si faltan archivos de Vite o el estado quedó inconsistente, diagnosticar antes 
 - No confiar en importes, descuentos, permisos ni estados calculados por el navegador.
 - No declarar completada una tarea hasta comprobarla.
 
-## 8. Decisiones pendientes
+## 9. Decisiones pendientes
 
 - Confirmar qué documentos fiscales/facturas se necesitan según el país de cada restaurante; recibos básicos y facturación fiscal no son equivalentes.
 - Normalizar la lista de monedas y medios de pago. Algunos nombres aportados requieren confirmación: `MXM`, `PDO`, `Guyana (DGY)` y `Posta`. IBAN es un identificador/dato bancario, no una pasarela de pago.
 - Definir los límites exactos de los módulos opcionales y su activación por restaurante.
 - Precisar reglas fiscales, redondeos, zonas horarias y conversión de monedas sin mezclar saldos de monedas diferentes.
 
-## 9. Regla de continuidad
+## 10. Regla de continuidad
 
 Al comenzar cada sesión, leer este documento y `TODO.md`. Al terminar:
 
