@@ -4,3 +4,33 @@
 
 .storefront-preview{max-width:1120px;margin:35px auto;padding:0 24px;color:#172033}.storefront-top{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #e9edf2}.storefront-logo{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#172033;color:white;font-size:12px;font-weight:800}.store-open{margin-left:auto;color:#27845b;font-size:11px;font-weight:700}.storefront-hero{margin-top:25px;padding:clamp(35px,7vw,75px);border-radius:22px;background:linear-gradient(115deg,#172033,#34435b);color:white}.storefront-hero h1{margin:10px 0;font-family:Manrope,sans-serif;font-size:clamp(35px,6vw,58px);line-height:1.06;letter-spacing:-2px}.storefront-hero>p:not(.eyebrow){color:#d0d7e2;font-size:14px}.storefront-menu{padding:35px 0}.storefront-menu h2{margin:0 0 20px;font-family:Manrope,sans-serif;font-size:25px}.store-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.store-product-grid article{padding:14px;border:1px solid #e9edf2;border-radius:13px;background:#fff}.food-placeholder{display:grid;place-items:center;min-height:130px;border-radius:9px;background:#fff2e9;font-size:50px}.store-product-grid h3{margin:13px 0 5px;font-size:14px}.store-product-grid p{min-height:38px;color:#687386;font-size:11px;line-height:1.5}.store-product-grid strong{color:#e87530;font-size:13px}@media(max-width:650px){.storefront-preview{margin:15px auto;padding:0 14px}.store-product-grid{grid-template-columns:1fr}.food-placeholder{min-height:110px}}
 @media(prefers-color-scheme:dark){.storefront-preview{color:#f1f4f8}.storefront-top{border-color:#303b4e}.storefront-logo{background:#f07832}.store-product-grid article{border-color:#303b4e;background:#172033}.store-product-grid p{color:#aab4c4}.food-placeholder{background:#3b2c25}}
+
+/* Componentes reutilizables de QuickOrder */
+.ui-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:8px;font-weight:700;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.ui-button:focus-visible{outline:3px solid rgba(240,120,50,.35);outline-offset:2px}
+.ui-button:disabled{opacity:.55;cursor:not-allowed}
+.ui-button--sm{min-height:32px;padding:7px 11px;font-size:11px}
+.ui-button--md{min-height:40px;padding:10px 15px;font-size:12px}
+.ui-button--lg{min-height:46px;padding:12px 18px;font-size:13px}
+.ui-button--primary{background:var(--orange);color:#fff}
+.ui-button--primary:hover{background:#dc6726}
+.ui-button--secondary{background:var(--surface);border-color:var(--line);color:inherit}
+.ui-button--secondary:hover{border-color:#aeb8c6}
+.ui-button--ghost{background:transparent;color:inherit}
+.ui-button--ghost:hover{background:rgba(120,130,145,.12)}
+.ui-button--danger{background:#c94c4c;color:#fff}
+.ui-card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ui-card--none{padding:0}.ui-card--sm{padding:12px}.ui-card--md{padding:18px}.ui-card--lg{padding:24px}
+.ui-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;line-height:1.2}
+.ui-badge--neutral{background:#eef1f5;color:#566273}.ui-badge--success{background:#e7f5ed;color:#237348}.ui-badge--warning{background:#fff4dc;color:#946915}.ui-badge--danger{background:#fdeaea;color:#a83232}.ui-badge--info{background:#e8f0ff;color:#3e65a0}
+.ui-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}
+.ui-page-header h1{margin:0;font-family:Manrope,sans-serif;font-size:29px;letter-spacing:-1px}
+.ui-page-header .muted{margin:7px 0 0}
+.ui-page-header__action{flex:0 0 auto}
+.ui-empty-state{display:grid;justify-items:center;padding:42px 20px;text-align:center}
+.ui-empty-state__icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:15px;border-radius:13px;background:#fff2e9;color:#e87530;font-size:23px}
+.ui-empty-state h2{margin:0;font-family:Manrope,sans-serif;font-size:16px}
+.ui-empty-state p{max-width:390px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.ui-empty-state__action{margin-top:17px}
+@media(max-width:650px){.ui-page-header{align-items:flex-start}.ui-page-header h1{font-size:24px}.ui-page-header__action{max-width:45%}.ui-card--lg{padding:17px}}
+@media(prefers-color-scheme:dark){.ui-badge--neutral{background:#303b4e;color:#d3dae5}.ui-badge--success{background:#173b2b;color:#91d5ad}.ui-badge--warning{background:#49391b;color:#f0ca78}.ui-badge--danger{background:#492727;color:#f0a1a1}.ui-badge--info{background:#203656;color:#a8c8f7}.ui-empty-state__icon{background:#3b2c25;color:#ffad78}}
