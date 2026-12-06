@@ -55,6 +55,15 @@ select public.audit_test_assert(
   'La función trigger no debe ser invocable directamente por roles cliente'
 );
 select public.audit_test_assert(
+  (select p.prosecdef
+      and coalesce(p.proconfig @> array['search_path=""'], false)
+      and (owner_role.rolsuper or owner_role.rolbypassrls)
+   from pg_proc p
+   join pg_roles owner_role on owner_role.oid = p.proowner
+   where p.oid = 'public.write_audit_log()'::regprocedure),
+  'La función trigger debe ser SECURITY DEFINER, tener search_path vacío y propietario de confianza'
+);
+select public.audit_test_assert(
   (select count(*) = 4
    from pg_trigger
    where not tgisinternal
