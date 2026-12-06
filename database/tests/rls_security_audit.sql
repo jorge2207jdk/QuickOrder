@@ -60,7 +60,7 @@ where n.nspname = 'public'
   )
 order by p.proname;
 
--- 5) Confirmar triggers de updated_at y de inmutabilidad del tenant.
+-- 5) Confirmar privilegios EXECUTE efectivos de funciones sensibles.\nselect\n  roles.rolname as checked_role,\n  p.oid::regprocedure as function_signature,\n  has_function_privilege(roles.oid, p.oid, 'EXECUTE') as can_execute\nfrom pg_roles roles\ncross join pg_proc p\njoin pg_namespace n on n.oid = p.pronamespace\nwhere n.nspname = 'public'\n  and roles.rolname in ('anon', 'authenticated')\n  and p.proname in (\n    'is_restaurant_member',\n    'has_restaurant_role',\n    'create_restaurant_with_owner'\n  )\norder by roles.rolname, function_signature;\n\n-- 6) Confirmar triggers de updated_at y de inmutabilidad del tenant.
 select
   event_object_table as table_name,
   trigger_name,
@@ -72,7 +72,7 @@ where trigger_schema = 'public'
   and event_object_table in ('restaurants', 'restaurant_members', 'categories', 'products')
 order by event_object_table, trigger_name;
 
--- 6) Confirmar la FK compuesta que ata producto y categoría al mismo restaurante.
+-- 7) Confirmar la FK compuesta que ata producto y categoría al mismo restaurante.
 select
   con.conname as constraint_name,
   con.contype as constraint_type,
@@ -91,7 +91,7 @@ order by con.conname;
 -- - authenticated no debe tener INSERT/UPDATE/DELETE sobre restaurants ni restaurant_members.
 -- - authenticated debe tener SELECT/INSERT/UPDATE/DELETE sobre categories/products;
 --   RLS restringe las filas y los roles que pueden mutarlas.
--- - Las funciones helper deben tener search_path vacío y propietario de confianza.
+-- - anon no debe ejecutar las funciones helper ni la RPC de alta; authenticated\n--   debe ejecutar las funciones helper y la RPC de alta.\n-- - La RPC de alta debe tener propietario de confianza y search_path vacío.
 -- - Deben existir categories_restaurant_id_immutable y products_restaurant_id_immutable.
 -- - La FK products_category_same_restaurant_fk debe mostrar ambas columnas.
 -- Si algún resultado no coincide, detener la integración y revisar antes de continuar.
