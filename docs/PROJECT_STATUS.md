@@ -53,7 +53,7 @@ Tablas iniciales:
 
 La FK compuesta de productos y categorías impide referenciar una categoría que no pertenezca al mismo restaurante.
 
-La migración contiene funciones helper de membresía/rol, policies RLS y ahora privilegios explícitos mínimos para `anon` y `authenticated`. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
+La migración contiene funciones helper de membresía/rol, policies RLS, privilegios explícitos mínimos para `anon` y `authenticated`, y triggers que impiden cambiar el `restaurant_id` de categorías/productos después de crearlos. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
 
 **La migración no se ha ejecutado ni probado. No existe todavía un proyecto Supabase conectado.**
 
@@ -61,6 +61,7 @@ La migración contiene funciones helper de membresía/rol, policies RLS y ahora 
 
 - `database/documentation/SECURITY_AND_RLS_REVIEW.md`: amenazas, límites de confianza, grants, matriz de autorización y decisiones pendientes.
 - `database/tests/RLS_ISOLATION_TEST_PLAN.md`: casos de lectura/escritura e integridad para dos restaurantes y usuarios de distintos roles.
+- `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, triggers y claves foráneas después de aplicar la migración en un entorno de pruebas.
 
 Puntos importantes pendientes:
 
@@ -68,6 +69,7 @@ Puntos importantes pendientes:
 2. Ejecutar pruebas con usuarios creados mediante Supabase Auth.
 3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
 4. Probar que employee no modifica catálogo y manager sí.
+5. Probar que ni siquiera un usuario manager de dos restaurantes puede transferir una fila cambiando su `restaurant_id`.
 5. Definir cómo NestJS accede a Supabase: JWT del usuario o service role protegido. Si se usa service role, la clave solo estará en el servidor y NestJS debe autorizar explícitamente cada operación.
 6. Implementar alta de restaurante y membresía owner en una transacción atómica.
 7. Diseñar policies de Storage antes de habilitar imágenes.
@@ -90,7 +92,7 @@ No crear el proyecto ni ejecutar la migración todavía. Primero se debe complet
 
 ## 8. Próximo paso exacto
 
-Revisar en detalle la migración actual y preparar la validación de privilegios/policies con usuarios reales de prueba. Después ejecutar los casos del plan RLS y registrar resultados observados. No marcar pruebas como completadas antes de ejecutarlas.
+Crear el proyecto Supabase de pruebas cuando se autorice esa etapa; aplicar allí la migración y usar `database/tests/rls_security_audit.sql` junto con el plan de pruebas RLS. Antes de crear ese proyecto, completar una última revisión de los permisos de acceso y decidir la estrategia de conexión NestJS. Después ejecutar los casos del plan RLS y registrar resultados observados. No marcar pruebas como completadas antes de ejecutarlas.
 
 ## 9. Regla de continuidad
 
