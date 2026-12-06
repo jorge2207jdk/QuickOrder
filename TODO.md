@@ -35,12 +35,12 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Impedir que categorías y productos cambien de restaurante después de crearse mediante triggers (pendiente de prueba).
 - [x] Documentar threat model, matriz de permisos y hallazgos RLS.
 - [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
-- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.
+- [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones, privilegios EXECUTE y triggers.\n- [x] Preparar entorno PostgreSQL de CI con simulación mínima de Supabase Auth y pruebas SQL/RLS (primera ejecución pendiente).
 - [x] Revisar estáticamente las migraciones 0001/0002 y reforzar validaciones de entrada de la RPC de alta.\n- [ ] Ejecutar migraciones y validar privilegios efectivos en Supabase de pruebas.
 - [x] Corregir delimitadores SQL de funciones en la migración 0001.
 - [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner y validaciones de nombre, slug, zona horaria y descripción (no ejecutada).
 - [x] Documentar flujo JWT de usuario y acceso a Supabase desde NestJS.
-- [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
+- [ ] Revisar la primera ejecución de pruebas SQL/RLS en PostgreSQL CI; corregir errores y repetir.\n- [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales en Supabase de pruebas.
 - [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
 - [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
 - [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; aprobadas por GitHub Actions).
@@ -81,6 +81,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Continuar la revisión SQL/RLS:** la inspección estática de las migraciones 0001/0002 se ha realizado y la RPC de alta recibió validaciones adicionales. Falta ejecutar el SQL y las pruebas RLS en un proyecto Supabase de pruebas. GitHub Actions ya aprobó instalación, cinco pruebas y build del backend. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Revisar la nueva ejecución de GitHub Actions:** ahora también aplica las migraciones 0001/0002 en PostgreSQL 16 y ejecuta pruebas de aislamiento RLS con una simulación mínima de Supabase Auth. Si pasa, corregir cualquier hallazgo restante y luego repetir las pruebas en un proyecto Supabase real. Esta simulación no equivale a validar Supabase. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
