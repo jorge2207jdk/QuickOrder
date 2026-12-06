@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "module": "Node16",
+    "module": "NodeNext",
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
@@ -19,7 +19,7 @@
     "types": [
       "node"
     ],
-    "moduleResolution": "Node16",
+    "moduleResolution": "NodeNext",
     "rootDir": "./src",
     "esModuleInterop": true
   },
