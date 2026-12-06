@@ -155,6 +155,8 @@ select public.storage_test_assert(
 );
 
 -- Manager C puede administrar imágenes de C, no de A.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', false);
 insert into storage.objects (bucket_id, name, metadata)
 values (
   'restaurant-public',
@@ -179,6 +181,7 @@ where bucket_id = 'restaurant-public'
 delete from storage.objects
 where bucket_id = 'restaurant-public'
   and name = format('%s/products/manager.webp', :'restaurant_c_id');
+reset role;
 
 -- Un visitante anónimo no puede escribir ni listar objetos mediante SQL.
 reset role;
