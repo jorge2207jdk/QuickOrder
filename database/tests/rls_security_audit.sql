@@ -55,7 +55,8 @@ where n.nspname = 'public'
     'is_restaurant_member',
     'has_restaurant_role',
     'prevent_restaurant_id_change',
-    'set_updated_at'
+    'set_updated_at',
+    'create_restaurant_with_owner'
   )
 order by p.proname;
 
