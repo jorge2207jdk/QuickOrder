@@ -42,9 +42,12 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 ## D. Base de datos
 
 - [ ] Crear proyecto Supabase para QuickOrder.
-- [ ] Diseñar esquema PostgreSQL multi-tenant.
-- [ ] Crear migraciones versionadas.
-- [ ] Definir políticas RLS y probar aislamiento entre restaurantes.
+- [x] Proponer esquema PostgreSQL multi-tenant inicial para restaurantes, miembros, categorías y productos (pendiente de revisión/pruebas).
+- [x] Crear primera migración SQL versionada en GitHub (no ejecutada).
+- [x] Documentar relaciones, roles iniciales y políticas RLS propuestas.
+- [ ] Revisar grants SQL, permisos, alta transaccional de restaurante y políticas RLS.
+- [ ] Probar aislamiento entre dos restaurantes con usuarios de distintos roles.
+- [ ] Crear proyecto Supabase y aplicar migraciones después de aprobar el diseño.
 - [ ] Crear datos semilla de desarrollo.
 - [ ] Diseñar respaldos manuales y procedimiento de restauración.
 
@@ -84,6 +87,6 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Continuar el módulo de productos y categorías.** La primera interfaz interactiva está creada y conectada a la ruta `/productos`. La interfaz ya permite editar/eliminar productos y crear/renombrar/eliminar categorías vacías, con validaciones. Siguiente: diseñar el esquema multi-tenant y las políticas RLS de productos/categorías. **Avisar al usuario cuando ese diseño esté listo y sea el momento de crear/conectar su proyecto Supabase.** No guardar claves ni secretos en GitHub. No declarar instalación, compilación ni pruebas como completadas. No declarar instalación, compilación ni pruebas como completadas.
+**Siguiente paso:** revisar el esquema multi-tenant inicial y completar el diseño de autorización, grants y pruebas RLS. Los archivos `database/migrations/0001_initial_multi_tenant.sql` y `database/documentation/INITIAL_DATA_MODEL.md` están guardados en GitHub, pero el SQL NO se ha ejecutado ni probado. Avisar al usuario cuando el diseño y las pruebas estén listos para crear/conectar Supabase desde el teléfono. No guardar claves ni secretos en GitHub. No declarar instalación, compilación ni pruebas como completadas.
 
 No se debe pedir al usuario conectar la laptop ni ejecutar comandos locales mientras siga vigente su preferencia de trabajar únicamente desde el teléfono y GitHub.
