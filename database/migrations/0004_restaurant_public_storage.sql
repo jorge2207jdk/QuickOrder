@@ -1,27 +1,22 @@
--- QuickOrder: bucket público para imágenes de tienda con escritura aislada por tenant.
--- Migración 0004. Diseñada para el esquema de Supabase Storage.
--- Aplicar únicamente en un proyecto de pruebas después de revisar el modelo.
+-- QuickOrder: policies de acceso al bucket público de imágenes.
+-- Migración 0004. El bucket se crea/configura desde Supabase Storage Dashboard/API.
+-- No modificar storage.buckets ni storage.objects directamente mediante SQL.
 
-insert into storage.buckets (
-  id,
-  name,
-  public,
-  file_size_limit,
-  allowed_mime_types
-)
-values (
-  'restaurant-public',
-  'restaurant-public',
-  true,
-  5242880,
-  array['image/jpeg', 'image/png', 'image/webp']::text[]
-)
-on conflict (id) do update
-set
-  name = excluded.name,
-  public = excluded.public,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
+do $precondition$
+begin
+  if not exists (
+    select 1
+    from storage.buckets
+    where id = 'restaurant-public'
+      and public = true
+      and file_size_limit = 5242880
+      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp']::text[]
+  ) then
+    raise exception
+      'Create bucket restaurant-public in Supabase Storage first (public, 5 MiB, JPEG/PNG/WebP)';
+  end if;
+end;
+$precondition$;
 
 -- Un bucket público permite descargar objetos por su URL pública.
 -- La lectura/listado autenticado se reserva a responsables del tenant.
