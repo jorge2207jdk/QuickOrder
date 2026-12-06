@@ -31,6 +31,7 @@ No se registran contraseñas, tokens, direcciones, datos de pago, documentos, de
 - No se configura borrado automático de auditoría en esta fase. Antes de definir un plazo automático se deben revisar obligaciones legales, necesidades de soporte y expectativas del restaurante.
 - Propuesta inicial para revisar con el responsable del negocio: conservar eventos de auditoría durante 12 meses y después eliminarlos mediante una tarea administrativa controlada, siempre que no exista retención legal o investigación abierta.
 - No borrar en cascada `audit_logs` al eliminar un restaurante.
+- Si un restaurante se elimina físicamente, sus eventos quedan en la tabla pero las membresías que daban acceso al tenant se eliminan; por tanto, el antiguo owner no podrá consultarlos mediante RLS. Antes de cualquier eliminación definitiva se debe exportar y conservar el historial, y la recuperación posterior quedará restringida a personal de plataforma autorizado.
 - El cierre de un restaurante debe ser una acción reversible de despublicación/archivo antes de cualquier eliminación definitiva.
 - La eliminación definitiva debe ser una operación administrativa separada, con confirmación, revisión de pedidos/facturas y obligaciones de conservación, respaldo previo y registro del evento.
 - No implementar eliminación definitiva de restaurantes desde el cliente ni conceder permisos SQL directos para ello.
