@@ -1,60 +1,68 @@
-# QuickOrder — TODO
+# QuickOrder — tareas pendientes y realizadas
 
-Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
+Leyenda: [ ] pendiente · [x] completado y verificado · [~] en curso
 
-## A. Dirección y documentación
-- [x] Definir objetivo, arquitectura y decisiones funcionales principales.
-- [x] Crear documentación de arquitectura, roadmap y estado.
-- [x] Mantener el trabajo y los cambios directamente en GitHub desde el teléfono.
-- [x] Registrar diseño de acceso inicial a Supabase Storage.
-- [ ] Definir convenciones de commits y ramas.
+## 1. Dirección del proyecto
+- [x] Definir el objetivo, la arquitectura y las funciones principales.
+- [x] Elegir React + TypeScript + Vite para el frontend.
+- [x] Elegir NestJS + TypeScript para el backend.
+- [x] Elegir Supabase para PostgreSQL, Auth y Storage.
+- [x] Mantener el trabajo directamente en GitHub desde el teléfono.
+- [ ] Definir convenciones de ramas y versiones.
 
-## B. Frontend
-- [x] Crear estructura inicial React + TypeScript + Vite en GitHub.
-- [x] Crear layout administrativo y dashboard conceptual.
-- [x] Crear navegación y vista conceptual de tienda pública.
+## 2. Frontend
+- [x] Crear la estructura inicial de React/Vite/TypeScript.
+- [x] Crear el layout administrativo, navegación y dashboard conceptual.
+- [x] Crear la tienda pública de demostración.
 - [x] Crear componentes UI reutilizables.
-- [x] Crear catálogo temporal con búsqueda, filtros y operaciones de productos/categorías.
+- [x] Crear el catálogo temporal con búsqueda, filtros y operaciones de productos/categorías.
 - [ ] Revisar accesibilidad, responsive y temas claro/oscuro.
-- [ ] Ejecutar instalación, lint y build del frontend en un entorno disponible.
-- [ ] Conectar catálogo con API y persistencia real.
+- [ ] Ejecutar instalación, lint y build del frontend en CI.
+- [ ] Conectar el frontend con la API y la persistencia real.
+- [ ] Completar las pantallas y los flujos de cliente y administrador.
 
-## C. Backend
-- [x] Registrar estructura inicial de NestJS.
-- [x] Crear AuthGuard que valida JWT con Supabase Auth (5 pruebas aprobadas en CI).
+## 3. Backend
+- [x] Registrar la estructura inicial de NestJS.
+- [x] Crear AuthGuard que valida JWT con Supabase Auth.
+- [x] Añadir cinco pruebas unitarias del AuthGuard; 5/5 aprobadas.
 - [x] Crear cliente Supabase por petición que reenvía el JWT del usuario.
-- [ ] Completar módulos y configuración de NestJS.
-- [ ] Implementar autorización por restaurante, rol y permiso en endpoints.
-- [x] Diseñar RPC de alta transaccional de restaurante + owner (migración 0002; probada en PostgreSQL CI).
-- [ ] Probar guard JWT y cliente Supabase por petición con Auth real y peticiones concurrentes.
+- [x] Compilar el backend en GitHub Actions.
+- [ ] Completar los módulos de negocio.
+- [ ] Implementar autorización por restaurante, rol y permiso en cada endpoint.
+- [ ] Probar Auth y peticiones concurrentes con un proyecto Supabase real.
+- [ ] Añadir pruebas de integración de los endpoints.
 
-## D. Base de datos y seguridad
-- [x] Crear esquema multi-tenant inicial: restaurantes, miembros, categorías y productos.
-- [x] Crear migración 0001 con grants, RLS, integridad y tenant inmutable.
-- [x] Crear migración 0002 con RPC de alta atómica y validaciones.
-- [x] Crear migración 0003 para lectura de miembros por owner/admin/manager solo dentro de su tenant.
-- [x] Crear consultas de auditoría SQL de solo lectura.
-- [x] Crear PostgreSQL 16 CI con simulación mínima de Supabase Auth.
-- [x] Aplicar migraciones 0001/0002/0003 y aprobar pruebas SQL/RLS en CI.
-- [x] Comprobar en CI propietario de confianza, SECURITY DEFINER, search_path vacío y EXECUTE de funciones sensibles.
-- [x] Comprobar aislamiento multi-tenant, permisos de employee/manager, visibilidad de equipo y restricciones de integridad.
-- [x] Diseñar política de acceso para imágenes públicas de restaurantes en Storage (documentación; no implementada).
-- [ ] Crear migración Supabase Storage y políticas de escritura por restaurante.
-- [ ] Añadir pruebas de Storage al PostgreSQL CI y ejecutarlas.
-- [ ] Diseñar bucket privado separado para documentos sensibles cuando exista ese módulo.
-- [ ] Definir auditoría, retención, cierre y ciclo de vida de eliminación.
-- [ ] Validar grants, RLS, Storage y RPC con Supabase Auth real en un proyecto de pruebas.
-- [ ] Crear proyecto Supabase y aplicar migraciones solo después de aprobar seguridad.
+## 4. Base de datos y seguridad
+- [x] Crear esquema inicial multi-restaurante: restaurants, restaurant_members, categories y products.
+- [x] Crear migración 0001 con RLS, grants explícitos, integridad y tenant inmutable.
+- [x] Crear migración 0002 con alta atómica de restaurante y owner, más validaciones.
+- [x] Crear migración 0003 para lectura del equipo por owner/admin/manager dentro de su restaurante.
+- [x] Crear migración 0004 con políticas para imágenes públicas de restaurantes.
+- [x] Hacer que la migración 0004 compruebe un bucket creado previamente por Supabase Storage Dashboard/API; no modifica las tablas internas de Storage.
+- [x] Crear migración 0005 con historial de auditoría append-only.
+- [x] Limitar la lectura de auditoría a owner/admin y negar escrituras directas a los roles cliente.
+- [x] Documentar retención, cierre y eliminación de datos.
+- [x] Crear consultas SQL de auditoría de solo lectura.
+- [x] Crear entorno PostgreSQL 16 CI con simulación mínima de Supabase Auth y Storage.
+- [x] Aplicar migraciones 0001–0005 en PostgreSQL CI.
+- [x] Aprobar pruebas de aislamiento RLS, roles, RPC, Storage y auditoría en CI.
+- [x] Comprobar en CI propietario de confianza, SECURITY DEFINER, search_path vacío y permisos EXECUTE.
+- [ ] Validar migraciones, RLS, Storage y funciones con Supabase real.
+- [ ] Crear el bucket restaurant-public desde Dashboard/API con visibilidad pública, límite de 5 MiB y MIME JPEG/PNG/WebP.
+- [ ] Ejecutar pruebas con usuarios reales de Supabase Auth y dos restaurantes.
+- [ ] Definir y probar bucket privado cuando se incorpore documentación sensible.
+- [ ] Confirmar formalmente plazos legales de retención antes de activar una purga automática.
+- [ ] Definir cierre y eliminación definitiva de restaurantes con respaldo y retención.
 - [ ] Crear datos semilla de desarrollo y documentar restauración.
 
-## E. Funcionalidad del producto
+## 5. Funciones del producto
 - [ ] Registro, inicio de sesión y recuperación de acceso.
 - [ ] Alta de restaurante y onboarding guiado omitible.
-- [ ] Gestión de usuarios, roles y permisos.
+- [ ] Gestión de equipo, invitaciones, roles y permisos.
 - [ ] Personalización de tienda, horarios y catálogo.
 - [ ] Carrito y checkout para entrega y recogida.
 - [ ] Pedidos, estados, seguimiento y notificaciones.
-- [ ] Monedas y métodos de pago configurables (normalizar términos pendientes).
+- [ ] Monedas y métodos de pago configurables; normalizar términos pendientes.
 - [ ] Clientes, direcciones e historial opcional.
 - [ ] Inventario, recetas, proveedores, compras y movimientos.
 - [ ] Cupones manuales y promociones automáticas.
@@ -65,21 +73,29 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [ ] Módulos opcionales de reservas/mesas y caja.
 - [ ] Definir recibos y requisitos de facturación fiscal.
 
-## F. Calidad y publicación
-- [x] Configurar GitHub Actions para instalar dependencias, ejecutar pruebas unitarias, compilar backend y probar migraciones/RLS.
-- [x] Verificar 5/5 pruebas de AuthGuard, build NestJS y job PostgreSQL/RLS.
-- [x] Comprobar que la auditoría de dependencias de producción reporta 0 vulnerabilidades; permanecen avisos moderados en dependencias de desarrollo.
-- [ ] Configurar ESLint/lint para backend.
-- [ ] Pruebas completas de flujos de cliente y restaurante.
-- [ ] Pruebas de seguridad multi-tenant y autorización en Supabase real.
-- [ ] Pruebas responsive, accesibilidad y rendimiento.
-- [ ] Preparar secretos y variables de entorno sin subirlos al repositorio.
+## 6. Calidad y publicación
+- [x] Configurar GitHub Actions para instalar, probar y compilar backend.
+- [x] Configurar job PostgreSQL para aplicar migraciones y probar RLS, Storage y auditoría.
+- [x] Comprobar 5/5 pruebas unitarias y compilación NestJS.
+- [x] Comprobar 0 vulnerabilidades moderadas/altas en dependencias de producción; quedan avisos en dependencias de desarrollo por revisar.
+- [ ] Terminar la actualización de GitHub Actions a Node 24 y comprobar la ejecución.
+- [ ] Añadir ESLint y lint al CI.
+- [ ] Revisar lockfile y reproducibilidad de dependencias.
+- [ ] Pruebas completas de flujos, seguridad, responsive, accesibilidad y rendimiento.
+- [ ] Preparar secretos y variables de entorno sin subirlos a GitHub.
 - [ ] Desplegar frontend/backend en Render.
-- [ ] Configurar Supabase y dominios de producción.
+- [ ] Configurar dominios, monitorización y copias de seguridad.
 - [ ] Documentar mantenimiento y recuperación.
 
-## Siguiente acción inmediata
+## 7. Revisión final de presentación
+- [ ] Al terminar el proyecto, revisar todos los documentos, el TODO, README, comentarios y textos de la aplicación.
+- [ ] Reescribir los textos para que suenen naturales, claros y coherentes con la forma en que el propietario del proyecto presentaría su propio trabajo.
+- [ ] Quitar referencias innecesarias a IA, frases de proceso interno y notas temporales que no pertenezcan a la entrega.
+- [ ] Conservar únicamente documentación técnica útil y verdadera; no atribuir pruebas ni decisiones que no se hayan realizado.
+- [ ] Eliminar esta sección de recordatorio cuando se complete la revisión final.
 
-Implementar la migración de Supabase Storage para el bucket público de imágenes, con rutas tenant-scoped y permisos de escritura para owner/admin/manager; añadir pruebas negativas y positivas en CI. Después definir auditoría y ciclo de vida. Supabase todavía no está conectado y no debe conectarse hasta completar la revisión y las pruebas reales. Cuando esté listo se avisará expresamente: **«Ya es momento de conectar Supabase»**.
+## Próximo paso
 
-Mantener el trabajo desde el teléfono y GitHub. No pedir comandos locales ni conexión con laptop. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
+Revisar la ejecución de CI con Node 24, comprobar estáticamente las migraciones y la configuración de seguridad y preparar el procedimiento de conexión. Supabase aún no está conectado. No pedir claves ni crear el proyecto hasta avisar expresamente: **«Ya es momento de conectar Supabase»**.
+
+Seguir trabajando desde el teléfono y GitHub. No pedir comandos locales ni conexión con laptop. No guardar secretos en el repositorio. No marcar como completado nada que no se haya verificado.
