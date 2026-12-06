@@ -41,12 +41,14 @@ Crear en cada restaurante una categoría y dos productos: uno activo y otro inac
 | W04 | Usuario A owner | Crear/editar/eliminar producto de A | Permitido |
 | W05 | Usuario B manager | Crear/editar/eliminar categoría de B | Permitido |
 | W06 | Usuario A | Insertar producto con restaurant_id de B | Denegado |
-| W07 | Usuario A | Actualizar una fila de A para asignarle restaurant_id de B | Denegado salvo que el usuario también tenga autorización explícita en B; comprobar y decidir si se bloquea siempre |
+| W07 | Usuario A | Actualizar una fila de A para asignarle restaurant_id de B | Denegado por trigger, incluso si A también tiene membresía en B |
 | W08 | Usuario A | Cambiar is_active de un producto de B | No debe modificar filas |
 | W09 | Usuario A3 inactivo | Escribir en A | Denegado |
+| W10 | Usuario con rol manager en A y B | Cambiar restaurant_id de una fila de A a B | Denegado por trigger; el tenant de una fila es inmutable |
 
 ## 4. Integridad entre restaurantes
 
+- Actualizar `restaurant_id` de una categoría o producto existente debe fallar por los triggers `categories_restaurant_id_immutable` y `products_restaurant_id_immutable`, incluso si el usuario pertenece a ambos restaurantes.
 - Crear una categoría en A y un producto en B que intente referenciarla: la FK compuesta debe rechazarlo.
 - Eliminar una categoría que todavía tiene productos: debe rechazarse por ON DELETE RESTRICT.
 - Intentar duplicar el nombre de una categoría en el mismo restaurante: debe rechazarse.
