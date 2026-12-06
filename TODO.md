@@ -22,11 +22,14 @@ Leyenda: [ ] pendiente · [x] completado y verificado · [~] en curso
 - [ ] Completar las pantallas y los flujos de cliente y administrador.
 
 ## 3. Backend
-- [x] Registrar la estructura inicial de NestJS.
+- [x] Crear la estructura inicial de NestJS.
+- [x] Actualizar el backend a NestJS 12 con módulos ESM.
+- [x] Configurar Node.js 24 y TypeScript 6 con resolución NodeNext.
+- [x] Configurar ESLint 10 y Vitest 5.
 - [x] Crear AuthGuard que valida JWT con Supabase Auth.
 - [x] Añadir cinco pruebas unitarias del AuthGuard; 5/5 aprobadas.
 - [x] Crear cliente Supabase por petición que reenvía el JWT del usuario.
-- [x] Compilar el backend en GitHub Actions.
+- [x] Ejecutar lint, comprobación TypeScript, pruebas y build en GitHub Actions.
 - [ ] Completar los módulos de negocio.
 - [ ] Implementar autorización por restaurante, rol y permiso en cada endpoint.
 - [ ] Probar Auth y peticiones concurrentes con un proyecto Supabase real.
@@ -41,15 +44,18 @@ Leyenda: [ ] pendiente · [x] completado y verificado · [~] en curso
 - [x] Hacer que la migración 0004 compruebe un bucket creado previamente por Supabase Storage Dashboard/API; no modifica las tablas internas de Storage.
 - [x] Crear migración 0005 con historial de auditoría append-only.
 - [x] Limitar la lectura de auditoría a owner/admin y negar escrituras directas a los roles cliente.
+- [x] Crear migración 0006 para limitar columnas visibles y modificables por anon/authenticated.
+- [x] Impedir que el cliente lea columnas internas como restaurants.created_by, products.sku y timestamps.
 - [x] Documentar retención, cierre y eliminación de datos.
-- [x] Crear consultas SQL de auditoría de solo lectura.
+- [x] Crear consultas SQL de auditoría de solo lectura, incluidas policies Storage, auditoría y grants por columna.
 - [x] Crear entorno PostgreSQL 16 CI con simulación mínima de Supabase Auth y Storage.
-- [x] Aplicar migraciones 0001–0005 en PostgreSQL CI.
-- [x] Aprobar pruebas de aislamiento RLS, roles, RPC, Storage y auditoría en CI.
+- [x] Aplicar migraciones 0001–0006 en PostgreSQL CI.
+- [x] Aprobar pruebas de aislamiento RLS, roles, membresías inactivas, RPC, Storage, auditoría y permisos por columna.
 - [x] Comprobar en CI propietario de confianza, SECURITY DEFINER, search_path vacío y permisos EXECUTE.
-- [ ] Validar migraciones, RLS, Storage y funciones con Supabase real.
+- [ ] Crear el proyecto Supabase de pruebas y aplicar las migraciones en orden.
 - [ ] Crear el bucket restaurant-public desde Dashboard/API con visibilidad pública, límite de 5 MiB y MIME JPEG/PNG/WebP.
 - [ ] Ejecutar pruebas con usuarios reales de Supabase Auth y dos restaurantes.
+- [ ] Probar Storage real, descarga pública, subida, reemplazo y borrado con tokens reales.
 - [ ] Definir y probar bucket privado cuando se incorpore documentación sensible.
 - [ ] Confirmar formalmente plazos legales de retención antes de activar una purga automática.
 - [ ] Definir cierre y eliminación definitiva de restaurantes con respaldo y retención.
@@ -74,13 +80,13 @@ Leyenda: [ ] pendiente · [x] completado y verificado · [~] en curso
 - [ ] Definir recibos y requisitos de facturación fiscal.
 
 ## 6. Calidad y publicación
-- [x] Configurar GitHub Actions para instalar, probar y compilar backend.
-- [x] Configurar job PostgreSQL para aplicar migraciones y probar RLS, Storage y auditoría.
-- [x] Comprobar 5/5 pruebas unitarias y compilación NestJS.
-- [x] Comprobar 0 vulnerabilidades moderadas/altas en dependencias de producción; quedan avisos en dependencias de desarrollo por revisar.
-- [ ] Terminar la actualización de GitHub Actions a Node 24 y comprobar la ejecución.
-- [ ] Añadir ESLint y lint al CI.
-- [ ] Revisar lockfile y reproducibilidad de dependencias.
+- [x] Configurar GitHub Actions con checkout/setup-node actuales y Node 24.
+- [x] Configurar job PostgreSQL 16 para aplicar migraciones y probar RLS, Storage y auditoría.
+- [x] Ejecutar ESLint, TypeScript typecheck, Vitest y build de NestJS.
+- [x] Aprobar 5/5 pruebas unitarias y compilación NestJS.
+- [x] Ejecutar `npm audit --audit-level=low`: 0 vulnerabilidades conocidas en el árbol de dependencias de la ejecución aprobada.
+- [x] Añadir override de minimatch a 11.0.10 para eliminar avisos recientes de seguridad.
+- [ ] Generar y versionar package-lock.json para instalación reproducible.
 - [ ] Pruebas completas de flujos, seguridad, responsive, accesibilidad y rendimiento.
 - [ ] Preparar secretos y variables de entorno sin subirlos a GitHub.
 - [ ] Desplegar frontend/backend en Render.
@@ -96,6 +102,6 @@ Leyenda: [ ] pendiente · [x] completado y verificado · [~] en curso
 
 ## Próximo paso
 
-Revisar la ejecución de CI con Node 24, comprobar estáticamente las migraciones y la configuración de seguridad y preparar el procedimiento de conexión. Supabase aún no está conectado. No pedir claves ni crear el proyecto hasta avisar expresamente: **«Ya es momento de conectar Supabase»**.
+La revisión estática y CI de backend/base de datos ya está aprobada. El siguiente paso es conectar un proyecto Supabase de pruebas desde el teléfono, crear el bucket desde Storage Dashboard/API, aplicar migraciones 0001–0006 y validar Auth/RLS/Storage con usuarios reales. No usar datos reales de clientes ni subir claves a GitHub. La validación real debe terminar antes de conectar el frontend.
 
-Seguir trabajando desde el teléfono y GitHub. No pedir comandos locales ni conexión con laptop. No guardar secretos en el repositorio. No marcar como completado nada que no se haya verificado.
+Seguir trabajando desde el teléfono y GitHub. No pedir comandos locales ni conexión con laptop. No guardar secretos en el repositorio.
