@@ -1,14 +1,14 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** documentación inicial y preparación del entorno local  
-**Estado general:** en configuración; todavía no hay una aplicación funcional verificada.
+**Fase:** estructura inicial del código en GitHub  
+**Estado general:** scaffolding de frontend y backend creado en el repositorio; todavía no hay instalación de dependencias ni ejecución/build verificados.
 
 ## 1. Resumen ejecutivo
 
 QuickOrder será una plataforma web gratuita para múltiples restaurantes y cafeterías. Cada negocio tendrá su propio espacio de administración y tienda pública. El cliente podrá hacer pedidos sin crear una cuenta obligatoriamente.
 
-El proyecto se construirá desde cero con frontend, backend y base de datos. El repositorio GitHub será el punto central para documentación, tareas, decisiones y código.
+El proyecto se construirá desde cero con frontend, backend y base de datos. El repositorio GitHub será el punto central para documentación, tareas, decisiones y código. El usuario ha indicado que el trabajo se realizará desde el teléfono directamente en GitHub; no conectar ni sincronizar la carpeta de la laptop.
 
 ## 2. Decisiones confirmadas
 
@@ -83,7 +83,36 @@ El proceso llegó al mensaje `Installing dependencies with npm`, pero el usuario
 
 **No está confirmado** si quedaron todas las dependencias instaladas, si el scaffolding terminó por completo o si el servidor puede arrancar. No declarar esta etapa completada hasta comprobar los archivos y ejecutar la instalación/build.
 
-## 4. Entorno de desarrollo conocido
+## 4. Estructura inicial creada directamente en GitHub
+
+Se añadieron archivos base para trabajar desde el repositorio, sin sincronizar la laptop:
+
+### Frontend
+- `frontend/package.json`
+- `frontend/index.html`
+- `frontend/vite.config.ts`
+- `frontend/tsconfig.json`
+- `frontend/src/main.tsx`
+- `frontend/src/App.tsx`
+- `frontend/src/styles.css`
+
+Incluye una pantalla inicial de bienvenida adaptable y estilos base con soporte inicial para preferencia de tema del sistema. Tailwind todavía no está configurado.
+
+### Backend
+- `backend/package.json`
+- `backend/tsconfig.json`
+- `backend/src/main.ts`
+- `backend/src/app.module.ts`
+
+Es una base mínima de NestJS. Los módulos de negocio, autenticación y conexión con Supabase todavía no están implementados.
+
+### Base de datos y arquitectura
+- `database/README.md`
+- `docs/ARCHITECTURE.md`
+
+No se han creado tablas ni migraciones todavía.
+
+## 5. Entorno de desarrollo conocido
 
 En una comprobación anterior se mostraron estas versiones:
 
@@ -93,7 +122,7 @@ En una comprobación anterior se mostraron estas versiones:
 
 Sistema de trabajo: Windows, PowerShell y Visual Studio Code.
 
-## 5. Próxima sesión: punto exacto de reanudación
+## 6. Próxima sesión: punto exacto de reanudación
 
 No volver a ejecutar a ciegas el generador de Vite: la carpeta `frontend/` ya existe y el asistente pudo haber creado archivos.
 
@@ -114,7 +143,7 @@ No volver a ejecutar a ciegas el generador de Vite: la carpeta `frontend/` ya ex
 
 Si faltan archivos de Vite o el estado quedó inconsistente, diagnosticar antes de regenerar. No borrar la carpeta ni elegir opciones destructivas sin respaldo y confirmación.
 
-## 6. Seguridad y reglas de trabajo
+## 7. Seguridad y reglas de trabajo
 
 - Nunca guardar secretos, claves privadas, contraseñas ni archivos `.env` en Git.
 - Crear un `.env.example` con nombres de variables y valores ficticios/indicativos, nunca secretos reales.
@@ -125,14 +154,14 @@ Si faltan archivos de Vite o el estado quedó inconsistente, diagnosticar antes 
 - No confiar en importes, descuentos, permisos ni estados calculados por el navegador.
 - No declarar completada una tarea hasta comprobarla.
 
-## 7. Decisiones pendientes
+## 8. Decisiones pendientes
 
 - Confirmar qué documentos fiscales/facturas se necesitan según el país de cada restaurante; recibos básicos y facturación fiscal no son equivalentes.
 - Normalizar la lista de monedas y medios de pago. Algunos nombres aportados requieren confirmación: `MXM`, `PDO`, `Guyana (DGY)` y `Posta`. IBAN es un identificador/dato bancario, no una pasarela de pago.
 - Definir los límites exactos de los módulos opcionales y su activación por restaurante.
 - Precisar reglas fiscales, redondeos, zonas horarias y conversión de monedas sin mezclar saldos de monedas diferentes.
 
-## 8. Regla de continuidad
+## 9. Regla de continuidad
 
 Al comenzar cada sesión, leer este documento y `TODO.md`. Al terminar:
 
