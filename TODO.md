@@ -81,6 +81,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Siguiente paso:** completar el modelo de acceso de lectura del equipo (membresías), definir políticas de Storage y auditoría/ciclo de vida. Después validar Auth, grants y RLS en un proyecto Supabase de pruebas. La CI PostgreSQL está aprobada, pero no sustituye las pruebas reales. Supabase todavía no está conectado. Avisar expresamente al usuario cuando esté listo: **«Ya es momento de conectar Supabase»**.
+**Siguiente paso:** diseñar y probar políticas de Storage y auditoría/ciclo de vida. Después validar Auth, grants y RLS en un proyecto Supabase de pruebas. La CI PostgreSQL está aprobada, pero no sustituye las pruebas reales. Supabase todavía no está conectado. Avisar expresamente al usuario cuando esté listo: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
