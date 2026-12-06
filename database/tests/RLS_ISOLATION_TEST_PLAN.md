@@ -90,3 +90,14 @@ Para cada caso registrar:
 - Estado: aprobado, fallido o bloqueado.
 
 Una prueba que no se haya ejecutado debe permanecer como pendiente. No marcar esta etapa completa solo porque el documento exista.
+## Casos añadidos a PostgreSQL CI
+
+- [x] Owner A y manager C pueden modificar catálogo únicamente dentro de su tenant.
+- [x] Una membresía employee desactivada pierde acceso a los datos privados del restaurante, pero conserva acceso a otro restaurante donde siga siendo manager.
+- [x] El catálogo público deja de estar visible cuando el restaurante se despublica; esto permite verificar que la revocación no se confunde con la lectura pública.
+- [x] Los clientes no pueden leer columnas internas como `restaurants.created_by`, `products.sku` ni timestamps.
+- [x] Los clientes no pueden cambiar `restaurant_id`; el trigger de inmutabilidad se comprueba también bajo un rol administrador para verificar la defensa adicional.
+- [x] Storage: owner/manager pueden operar en sus rutas, employee/anon no pueden escribir, las rutas inválidas y los cambios de tenant se rechazan.
+- [x] Auditoría: los eventos se generan por triggers, owner/admin pueden leer su historial, employee/manager no, y no hay permisos directos de escritura.
+
+La ejecución CI más reciente que aprobó los casos de membresía inactiva y roles fue 47646559692. Los cambios posteriores de grants por columna y la auditoría ampliada requieren la ejecución completa posterior antes de considerar cerrada la revisión.
