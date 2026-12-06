@@ -1,7 +1,7 @@
 import { UnauthorizedException } from "@nestjs/common";
-import { ExecutionContext } from "@nestjs/common";
-import { AuthGuard } from "./auth.guard";
-import { SupabaseService } from "../supabase/supabase.service";
+import type { ExecutionContext } from "@nestjs/common";
+import { AuthGuard } from "./auth.guard.js";
+import { SupabaseService } from "../supabase/supabase.service.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("AuthGuard", () => {
