@@ -1,8 +1,8 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** frontend inicial, CI de backend aprobado y revisión estática de seguridad SQL/RLS  
-**Estado de verificación:** GitHub Actions aprobó instalación de dependencias, 5/5 pruebas unitarias y compilación NestJS. La revisión estática de las migraciones 0001/0002 se completó parcialmente y la RPC de alta recibió validaciones adicionales. No se ha ejecutado SQL en Supabase; las pruebas RLS siguen pendientes.
+**Fase:** frontend inicial, CI de backend aprobado y pruebas SQL/RLS en PostgreSQL CI preparadas  
+**Estado de verificación:** GitHub Actions aprobó instalación de dependencias, 5/5 pruebas unitarias y compilación NestJS. La revisión estática de las migraciones 0001/0002 se completó parcialmente y la RPC de alta recibió validaciones adicionales. Se añadió un segundo job de CI con PostgreSQL 16 para aplicar las migraciones y probar aislamiento, roles, publicación, restricciones y la RPC usando una simulación mínima de Supabase Auth. La nueva ejecución todavía está pendiente de revisar. No se ha ejecutado SQL en Supabase; las pruebas RLS reales siguen pendientes.
 
 ## 1. Objetivo y decisiones principales
 
@@ -37,7 +37,7 @@ El catálogo usa estado local temporal. Los datos se pierden al recargar; no exi
 
 ## 3. Backend registrado
 
-Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. GitHub Actions confirmó que la instalación, las cinco pruebas unitarias y `nest build` finalizaron correctamente el 6 de diciembre de 2026. No hay proyecto Supabase conectado.
+Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. GitHub Actions confirmó que la instalación, las cinco pruebas unitarias y `nest build` finalizaron correctamente el 6 de diciembre de 2026. Se amplió el workflow para incluir pruebas PostgreSQL; su resultado está pendiente. No hay proyecto Supabase conectado.
 
 ## 4. Modelo de datos inicial
 
@@ -61,7 +61,7 @@ La migración contiene funciones helper de membresía/rol, policies RLS, privile
 
 - `database/documentation/SECURITY_AND_RLS_REVIEW.md`: amenazas, límites de confianza, grants, matriz de autorización y decisiones pendientes.
 - `database/tests/RLS_ISOLATION_TEST_PLAN.md`: casos de lectura/escritura e integridad para dos restaurantes y usuarios de distintos roles.
-- `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, RPC, triggers y claves foráneas después de aplicar las migraciones en un entorno de pruebas.
+- `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, RPC, privilegios EXECUTE, triggers y claves foráneas después de aplicar las migraciones en un entorno de pruebas.\n- `database/tests/postgres_test_bootstrap.sql` y `database/tests/postgres_rls_integration.sql`: entorno y pruebas automatizadas para PostgreSQL CI con una simulación mínima de Supabase Auth; no sustituyen las pruebas en Supabase real.
 - `database/migrations/0002_create_restaurant_with_owner.sql`: RPC propuesta que crea restaurante y membresía owner de forma atómica usando `auth.uid()`.
 - `docs/AUTHENTICATION_AND_SUPABASE_ACCESS.md`: flujo JWT del usuario entre React, NestJS y Supabase; cliente por petición y reglas para secretos.
 - `backend/src/auth/` y `backend/src/supabase/`: guard, controlador `/api/auth/me`, módulos y cliente Supabase vinculado al JWT.
