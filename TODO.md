@@ -54,7 +54,7 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 - [ ] Alta de restaurante y onboarding guiado omitible.
 - [ ] Usuarios, roles y permisos.
 - [ ] Configuración y personalización de tienda pública.
-- [ ] Categorías, productos, imágenes y disponibilidad.
+- [x] Interfaz de catálogo con alta, edición, eliminación, búsqueda y disponibilidad (datos temporales; no persistentes).\n- [x] Administración de categorías: crear, renombrar y eliminar categorías vacías; proteger categorías que aún tienen productos.\n- [ ] Conectar productos y categorías a Supabase con aislamiento por restaurante y políticas RLS.
 - [ ] Carrito y checkout para entrega y recogida.
 - [ ] Pedidos, estados, seguimiento y notificaciones.
 - [ ] Métodos de pago y monedas configurables, tras normalizar términos.
@@ -84,6 +84,6 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Continuar el módulo de productos y categorías.** La primera interfaz interactiva está creada y conectada a la ruta `/productos`. El siguiente paso será editar y eliminar productos, gestionar categorías sin ventanas emergentes y preparar la persistencia en Supabase. No declarar instalación, compilación ni pruebas como completadas.
+**Continuar el módulo de productos y categorías.** La primera interfaz interactiva está creada y conectada a la ruta `/productos`. La interfaz ya permite editar/eliminar productos y crear/renombrar/eliminar categorías vacías, con validaciones. Siguiente: diseñar el esquema multi-tenant y las políticas RLS de productos/categorías. **Avisar al usuario cuando ese diseño esté listo y sea el momento de crear/conectar su proyecto Supabase.** No guardar claves ni secretos en GitHub. No declarar instalación, compilación ni pruebas como completadas. No declarar instalación, compilación ni pruebas como completadas.
 
 No se debe pedir al usuario conectar la laptop ni ejecutar comandos locales mientras siga vigente su preferencia de trabajar únicamente desde el teléfono y GitHub.
