@@ -1,104 +1,122 @@
 # Estado del proyecto QuickOrder
 
-**Última actualización:** 2026-12-06  
-**Fase:** frontend inicial; backend CI y migraciones SQL/RLS 0001–0003 aprobadas en PostgreSQL CI. Diseño de Storage documentado; políticas Storage aún no implementadas.  
-**Verificación más reciente:** GitHub Actions run [47644464060](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47644464060), commit `397f62b03bc86c0d7cb5977b95721d651ae21886`. Ambos jobs terminaron con conclusión `success`: backend (instalación, 5/5 pruebas AuthGuard y build NestJS) y PostgreSQL 16 (bootstrap mínimo de Auth, aplicación de migraciones 0001/0002/0003 y pruebas SQL/RLS). Los logs muestran el mensaje `PostgreSQL SQL/RLS integration checks passed`. La simulación no equivale a Supabase real.
+**Actualización:** 6 de diciembre de 2026  
+**Fase:** revisión de seguridad de base de datos, Storage y auditoría aprobada en PostgreSQL CI. Preparación para validar en un proyecto Supabase de pruebas.  
+**Última ejecución aprobada:** [GitHub Actions 47645933589](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47645933589), commit `6fea32846e43fc49cd9cd49429667902240ea9bf`. Ambos trabajos finalizaron correctamente: instalación, auditoría de dependencias, 5/5 pruebas AuthGuard y build NestJS; además, PostgreSQL 16 aplicó migraciones 0001–0005 y aprobó las pruebas RLS, Storage y auditoría. Los logs contienen los tres mensajes de integración aprobada. La simulación no sustituye las pruebas en Supabase real.
 
-## 1. Objetivo y decisiones principales
+## 1. Objetivo y arquitectura
 
-QuickOrder será una plataforma web gratuita para múltiples restaurantes y cafeterías. Cada negocio tendrá su espacio administrativo y tienda pública. El cliente podrá realizar pedidos sin registrarse obligatoriamente.
+QuickOrder es una plataforma web gratuita para múltiples restaurantes y cafeterías. Cada negocio tiene su espacio administrativo y su tienda pública. Los clientes pueden realizar pedidos sin registrarse obligatoriamente.
 
-- Interfaz en español, moderna, responsive, con temas claro y oscuro.
-- Frontend: React + TypeScript + Vite; CSS propio.
-- Backend: NestJS + TypeScript, monolito modular.
-- Datos previstos: Supabase PostgreSQL, Supabase Auth y Supabase Storage.
-- Repositorio GitHub como fuente de código y documentación.
+- Frontend: React + TypeScript + Vite.
+- Backend: NestJS + TypeScript, arquitectura modular.
+- Base de datos prevista: Supabase PostgreSQL.
+- Identidad: Supabase Auth.
+- Archivos: Supabase Storage.
+- Código y documentación: GitHub.
 - Despliegue previsto: Render.
-- Trabajo desde el teléfono directamente en GitHub; no solicitar conexión con laptop ni sincronización local.
-- QuickOrder no cobrará suscripciones ni tendrá planes de pago.
-- Aislamiento estricto de datos por restaurante.
-- Pedido de cliente sin registro obligatorio; entrega y recogida.
-- Onboarding guiado omitible y acceso directo.
+- Interfaz en español, responsive y con temas claro y oscuro.
+- El trabajo se mantiene directamente en GitHub desde el teléfono.
 
-## 2. Frontend registrado
+## 2. Frontend
 
-- Estructura base React/Vite/TypeScript.
-- Layout administrativo con barra lateral oscura y navegación.
-- Dashboard conceptual y tienda pública en `/tienda-demo`.
-- Componentes reutilizables: Button, Card, Badge, PageHeader y EmptyState.
-- Catálogo en `/productos`: búsqueda, filtros, alta/edición/eliminación de productos, disponibilidad y gestión de categorías.
+Ya están registrados en GitHub:
+- Estructura inicial React/Vite/TypeScript.
+- Layout administrativo con barra lateral oscura.
+- Dashboard conceptual y tienda pública de demostración.
+- Componentes UI reutilizables.
+- Catálogo temporal con búsqueda, filtros, productos y categorías.
 
-El catálogo usa estado local temporal: los datos se pierden al recargar. No existe persistencia conectada a API/base de datos. Los módulos secundarios son preliminares o placeholders.
+El catálogo aún guarda datos en estado local y se pierde al recargar. No está conectado a una API ni a una base de datos. Los módulos secundarios son preliminares.
 
-**No se ha comprobado visualmente en navegador ni se ha ejecutado lint/build del frontend.**
+**Pendiente:** revisar visualmente el frontend, ejecutar instalación/lint/build y completar las pantallas y flujos. No se ha afirmado que el frontend esté probado en navegador.
 
-## 3. Backend registrado y verificación
+## 3. Backend
 
-Existe estructura inicial NestJS con `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y `backend/.env.example`. El guard valida tokens con Supabase Auth y el servicio crea un cliente Supabase por petición con el JWT del usuario.
+Existe estructura inicial NestJS con:
+- `SupabaseService`, que valida el JWT con Supabase Auth y crea un cliente por petición con el JWT del usuario.
+- `AuthGuard` y `GET /api/auth/me`.
+- Cinco pruebas unitarias de AuthGuard.
+- `backend/.env.example`.
 
-GitHub Actions confirmó:
-- Instalación de dependencias correcta.
-- 5/5 pruebas de AuthGuard aprobadas.
-- `nest build` correcto.
+GitHub Actions ha confirmado 5/5 pruebas unitarias y `nest build` correcto. La API aún no contiene todos los módulos de negocio ni ha sido probada con un proyecto Supabase real.
 
-La auditoría de dependencias encontró avisos moderados en dependencias de desarrollo. El comando `npm audit --omit=dev --audit-level=moderate` terminó con `found 0 vulnerabilities`; esto no elimina la necesidad de actualizar y revisar dependencias de desarrollo. El workflow muestra además advertencias de deprecación de Node 20 en las acciones checkout/setup-node; conviene actualizar esas acciones a versiones compatibles con Node 24.
+## 4. Migraciones y modelo de datos
 
-El backend aún no tiene endpoints de negocio completos ni pruebas de integración con Supabase Auth real.
-
-## 4. Modelo de datos y migraciones
-
-Migraciones:
-- `database/migrations/0001_initial_multi_tenant.sql`
-- `database/migrations/0002_create_restaurant_with_owner.sql`
-- `database/migrations/0003_restaurant_team_read_policy.sql`
+Migraciones registradas:
+1. `database/migrations/0001_initial_multi_tenant.sql`
+2. `database/migrations/0002_create_restaurant_with_owner.sql`
+3. `database/migrations/0003_restaurant_team_read_policy.sql`
+4. `database/migrations/0004_restaurant_public_storage.sql`
+5. `database/migrations/0005_audit_log.sql`
 
 Tablas iniciales: `restaurants`, `restaurant_members`, `categories`, `products`.
 
-Incluye helpers de membresía/rol, RLS, grants explícitos, FK compuesta para categoría/producto y triggers que impiden cambiar `restaurant_id` de categorías/productos. La RPC 0002 crea restaurante y membresía owner en una transacción usando `auth.uid()`, con validación de nombre, slug, zona horaria y descripción.
+Las migraciones incluyen aislamiento multi-tenant, RLS, grants explícitos, claves foráneas compuestas, tenant inmutable, alta transaccional de restaurante y owner, lectura del equipo para responsables autorizados y auditoría de cambios.
 
-La migración 0003 permite que owner/admin/manager lean las membresías de su propio restaurante. El empleado mantiene acceso únicamente a su propia fila de membresía.
+**Verificado en PostgreSQL 16 CI:** las cinco migraciones se aplicaron correctamente. Las pruebas comprobaron aislamiento entre restaurantes, lectura pública de catálogos publicados, permisos de employee/manager, visibilidad del equipo, validaciones de la RPC, propietario y permisos de funciones SECURITY DEFINER, y restricciones de integridad.
 
-**Verificado en PostgreSQL 16 CI:** las tres migraciones se aplicaron y las pruebas de aislamiento, lectura pública, permisos de empleado/manager, lectura del equipo, integridad entre tenants, validaciones de RPC, propietario de confianza, `SECURITY DEFINER`, `search_path` vacío y privilegios EXECUTE aprobaron.
+Esto no certifica aún el comportamiento en Supabase real.
 
-**No ejecutado en Supabase:** no hay proyecto conectado ni usuarios reales de Supabase Auth probados. La simulación de CI solo representa las piezas mínimas de Auth necesarias para estas pruebas.
+## 5. Storage
 
-## 5. Storage: diseño documentado, implementación pendiente
+Archivo de diseño: `database/documentation/STORAGE_ACCESS_DESIGN.md`.
 
-Archivo: `database/documentation/STORAGE_ACCESS_DESIGN.md`.
+La migración 0004 configura las policies de `storage.objects` para el bucket `restaurant-public`:
+- Rutas por restaurante: `<restaurant_uuid>/<resource_type>/<file_name>`.
+- Solo owner/admin/manager activos pueden listar por SQL, subir, reemplazar o borrar dentro de su tenant.
+- No se concede listado SQL anónimo.
+- La descarga por URL pública está abierta a cualquiera que conozca la dirección.
+- El bucket debe crearse desde Supabase Storage Dashboard/API, no insertando filas en las tablas internas de Storage mediante SQL.
+- Configuración requerida: público, máximo 5 MiB, MIME JPEG/PNG/WebP.
+- No almacenar documentos, direcciones, recibos ni comprobantes sensibles en este bucket.
 
-Diseño inicial:
-- Bucket público `restaurant-public` para logos e imágenes de productos/categorías no sensibles.
-- Ruta tenant-scoped: `<restaurant_uuid>/<resource_type>/<file_name>`.
-- Escritura, sustitución y borrado solo para owner/admin/manager activos del restaurante de la ruta.
-- Employee y usuarios anónimos no pueden escribir.
-- Lectura pública significa que cualquiera con la URL puede ver esos archivos; nunca guardar información sensible.
-- MIME propuestos: JPEG, PNG y WebP; SVG excluido inicialmente; límite propuesto 5 MiB.
+**Verificado en CI:** pruebas positivas y negativas para owner, manager, employee, usuario anónimo, rutas inválidas, otro tenant, reemplazo y borrado. El entorno de CI simula tablas Storage; no ejecuta el servicio Storage real.
 
-Este diseño es documentación, no una política activa. Falta crear la migración compatible con el esquema Storage de Supabase y probar las políticas con casos positivos/negativos. Los documentos privados requerirán otro bucket y políticas separadas.
+## 6. Auditoría y conservación
 
-## 6. Seguridad y secretos
+La migración 0005 crea `public.audit_logs` y triggers para cambios de restaurantes, membresías, categorías y productos.
+- Solo owner/admin activos pueden consultar el historial de su restaurante.
+- Los roles cliente no pueden insertar, actualizar ni borrar eventos directamente.
+- La función de trigger usa SECURITY DEFINER y `search_path` vacío; no se concede EXECUTE directo a anon/authenticated.
+- Se guardan solo campos permitidos; no se registran contraseñas, tokens, direcciones ni datos de pago.
+- La tabla no elimina el historial en cascada al borrar un restaurante.
 
-- Nunca guardar claves, contraseñas, tokens ni archivos `.env` reales en GitHub.
+Documento: `database/documentation/DATA_RETENTION_AND_AUDIT.md`. No se activó purga automática. El plazo de 12 meses es una propuesta pendiente de revisión legal/operativa, no una política aprobada.
+
+**Verificado en CI:** trigger, escritura de eventos, actor autenticado, permisos de lectura y ausencia de permisos directos de escritura.
+
+## 7. Seguridad y secretos
+
+- No subir claves, contraseñas, tokens ni archivos `.env` reales a GitHub.
 - Nunca exponer `service_role` en React.
-- NestJS valida identidad y debe comprobar membresía activa y permiso en cada operación privada.
-- La estrategia definida para operaciones normales es reenviar el JWT del usuario desde NestJS para que RLS evalúe `auth.uid()`.
-- No habilitar acceso público a pedidos, clientes, direcciones, pagos, ganancias ni documentos privados.
-- Falta definir auditoría, retención, cierre y eliminación de restaurantes.
-- Falta probar Auth y permisos en Supabase real.
+- El flujo normal previsto es que NestJS valide el JWT y reenvíe el token del usuario a Supabase para que RLS evalúe `auth.uid()`.
+- Las operaciones privadas deben comprobar membresía activa y permisos.
+- Los datos de pedidos, clientes, direcciones, pagos y ganancias tendrán políticas propias; no heredan las reglas del catálogo.
+- Falta probar la configuración con usuarios reales de Supabase Auth.
 
-## 7. Estado de Supabase
+## 8. Estado de Supabase
 
-**Supabase NO está conectado.** No crear todavía el proyecto ni aplicar migraciones. Primero completar políticas y pruebas de Storage, auditoría/ciclo de vida y pruebas con Auth real en un entorno de prueba. Cuando sea seguro continuar se avisará expresamente: **«Ya es momento de conectar Supabase»**.
+**Supabase NO está conectado.**
 
-## 8. Próximo paso exacto
+La base de datos, Storage y auditoría han pasado las pruebas de integración en PostgreSQL CI con simulaciones mínimas de Auth y Storage. Antes de conectar el frontend, corresponde crear un proyecto de pruebas, crear el bucket desde Storage Dashboard/API, aplicar las migraciones en orden y repetir las pruebas con usuarios reales. No se ha usado ni solicitado ninguna credencial.
 
-Implementar migración y políticas para el bucket público de imágenes, simular las tablas/funciones Storage necesarias en CI y añadir pruebas de aislamiento de archivos. Después definir auditoría y ciclo de vida. No marcar como aprobada una política que solo esté documentada.
+Se avisará expresamente cuando el preflight esté terminado: **«Ya es momento de conectar Supabase»**.
 
-## 9. Regla de continuidad
+## 9. Próximos pasos
 
-Al terminar cada etapa:
-1. Actualizar este documento y `TODO.md`.
-2. Registrar archivos y commits creados.
-3. Separar lo diseñado de lo ejecutado y verificado.
-4. Indicar el siguiente paso concreto.
-5. Mantener el trabajo desde el teléfono y GitHub.
+1. Confirmar CI con las versiones actuales de las acciones y Node 24.
+2. Completar la revisión estática de migraciones, grants, RLS, Storage y auditoría.
+3. Preparar el procedimiento de prueba en Supabase desde el teléfono.
+4. Cuando la revisión esté aprobada, avisar al usuario y conectar Supabase paso a paso.
+5. Probar Auth, RLS, Storage y la RPC con usuarios reales antes de conectar el frontend.
+
+## 10. Continuidad y entrega
+
+Al cerrar cada etapa:
+- Actualizar este estado y `TODO.md`.
+- Registrar qué se creó y qué se verificó.
+- No confundir una simulación CI con una prueba en Supabase.
+- Mantener el flujo de trabajo desde el teléfono.
+
+**Revisión final solicitada por el propietario:** cuando el proyecto esté terminado, revisar y reescribir documentación, TODO, README, comentarios y textos de interfaz para que tengan una redacción natural y coherente con la presentación personal del propietario. Quitar referencias innecesarias a IA y notas temporales. Este ajuste se realizará al final, no durante las pruebas.
