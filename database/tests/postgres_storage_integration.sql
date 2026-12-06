@@ -35,6 +35,8 @@ begin
 end;
 $function$;
 
+select id as restaurant_a_id from public.restaurants where slug = 'restaurante-a' \gset
+select id as restaurant_c_id from public.restaurants where slug = 'restaurante-c' \gset
 insert into storage.buckets (id, name, public) values ('other-bucket', 'other-bucket', false);
 
 select public.storage_test_assert(
@@ -52,36 +54,36 @@ select public.storage_test_assert(
   'Storage test debe conservar la identidad de Auth'
 );
 select public.storage_test_assert(
-  public.has_restaurant_role('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid, array['owner','admin','manager']),
+  public.has_restaurant_role(:'restaurant_a_id'::uuid, array['owner','admin','manager']),
   'El usuario A debe tener rol de owner en el restaurante A'
 );
 select public.storage_test_assert(
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'
+  format('%s/logos/logo.webp', :'restaurant_a_id')
     ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/(logos|products|categories)/[A-Za-z0-9][A-Za-z0-9._-]{0,119}$',
   'La ruta de imagen de prueba debe cumplir el patrón permitido'
 );
 select public.storage_test_assert(
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp' !~ '[.][.]',
+  format('%s/logos/logo.webp', :'restaurant_a_id') !~ '[.][.]',
   'La ruta válida no debe contener secuencias de dos puntos'
 );
 
 insert into storage.objects (bucket_id, name, metadata)
 values (
   'restaurant-public',
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp',
+  format('%s/logos/logo.webp', :'restaurant_a_id'),
   '{"mimetype":"image/webp","size":1024}'::jsonb
 );
 select public.storage_test_assert(
   (select count(*) = 1 from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+     and name = format('%s/logos/logo.webp', :'restaurant_a_id')),
   'Owner debe poder subir a su propia carpeta'
 );
 
 -- Owner A no puede subir a C, donde no tiene membresía.
 select public.storage_test_expect_sqlstate(
-  $sql$insert into storage.objects (bucket_id, name)
-       values ('restaurant-public', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/other.webp')$sql$,
+  format('insert into storage.objects (bucket_id, name) values (%L, %L)',
+    'restaurant-public', format('%s/products/other.webp', :'restaurant_c_id')),
   '42501'
 );
 
@@ -92,13 +94,13 @@ select public.storage_test_expect_sqlstate(
   '42501'
 );
 select public.storage_test_expect_sqlstate(
-  $sql$insert into storage.objects (bucket_id, name)
-       values ('restaurant-public', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/private/bad.webp')$sql$,
+  format('insert into storage.objects (bucket_id, name) values (%L, %L)',
+    'restaurant-public', format('%s/private/bad.webp', :'restaurant_a_id')),
   '42501'
 );
 select public.storage_test_expect_sqlstate(
-  $sql$insert into storage.objects (bucket_id, name)
-       values ('restaurant-public', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/products/../escape.webp')$sql$,
+  format('insert into storage.objects (bucket_id, name) values (%L, %L)',
+    'restaurant-public', format('%s/products/../escape.webp', :'restaurant_a_id')),
   '42501'
 );
 select public.storage_test_expect_sqlstate(
@@ -111,43 +113,43 @@ select public.storage_test_expect_sqlstate(
 update storage.objects
 set metadata = '{"mimetype":"image/webp","size":2048}'::jsonb
 where bucket_id = 'restaurant-public'
-  and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp';
+  and name = format('%s/logos/logo.webp', :'restaurant_a_id');
 select public.storage_test_assert(
   (select metadata->>'size' = '2048' from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+     and name = format('%s/logos/logo.webp', :'restaurant_a_id')),
   'Owner puede reemplazar metadatos de su objeto'
 );
 select public.storage_test_expect_sqlstate(
-  $sql$update storage.objects
-       set name = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/moved.webp'
-       where bucket_id = 'restaurant-public'
-         and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'$sql$,
+  format('update storage.objects set name = %L where bucket_id = %L and name = %L',
+    format('%s/products/moved.webp', :'restaurant_c_id'),
+    'restaurant-public',
+    format('%s/logos/logo.webp', :'restaurant_a_id')),
   '42501'
 );
 
--- Empleado A no puede listar ni borrar objetos del restaurante.
+-- Employee A no puede listar ni borrar objetos del restaurante.
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', false);
 select public.storage_test_assert(
   (select count(*) = 0 from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+     and name = format('%s/logos/logo.webp', :'restaurant_a_id')),
   'Employee no puede listar archivos del tenant'
 );
 select public.storage_test_expect_sqlstate(
-  $sql$insert into storage.objects (bucket_id, name)
-       values ('restaurant-public', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/products/employee.webp')$sql$,
+  format('insert into storage.objects (bucket_id, name) values (%L, %L)',
+    'restaurant-public', format('%s/products/employee.webp', :'restaurant_a_id')),
   '42501'
 );
 delete from storage.objects
 where bucket_id = 'restaurant-public'
-  and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp';
+  and name = format('%s/logos/logo.webp', :'restaurant_a_id');
 select public.storage_test_assert(
   (select count(*) = 1 from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+     and name = format('%s/logos/logo.webp', :'restaurant_a_id')),
   'Employee no puede borrar archivos del restaurante'
 );
 
@@ -155,27 +157,27 @@ select public.storage_test_assert(
 insert into storage.objects (bucket_id, name, metadata)
 values (
   'restaurant-public',
-  'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/manager.webp',
+  format('%s/products/manager.webp', :'restaurant_c_id'),
   '{"mimetype":"image/png","size":512}'::jsonb
 );
 select public.storage_test_assert(
   (select count(*) = 1 from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/manager.webp'),
+     and name = format('%s/products/manager.webp', :'restaurant_c_id')),
   'Manager puede subir imágenes a su propio restaurante'
 );
 select public.storage_test_expect_sqlstate(
-  $sql$insert into storage.objects (bucket_id, name)
-       values ('restaurant-public', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/products/manager-cross.webp')$sql$,
+  format('insert into storage.objects (bucket_id, name) values (%L, %L)',
+    'restaurant-public', format('%s/products/manager-cross.webp', :'restaurant_a_id')),
   '42501'
 );
 update storage.objects
 set metadata = '{"mimetype":"image/png","size":1024}'::jsonb
 where bucket_id = 'restaurant-public'
-  and name = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/manager.webp';
+  and name = format('%s/products/manager.webp', :'restaurant_c_id');
 delete from storage.objects
 where bucket_id = 'restaurant-public'
-  and name = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/products/manager.webp';
+  and name = format('%s/products/manager.webp', :'restaurant_c_id');
 
 -- Un visitante anónimo no puede escribir ni listar objetos mediante SQL.
 reset role;
@@ -196,11 +198,11 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 delete from storage.objects
 where bucket_id = 'restaurant-public'
-  and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp';
+  and name = format('%s/logos/logo.webp', :'restaurant_a_id');
 select public.storage_test_assert(
   (select count(*) = 0 from storage.objects
    where bucket_id = 'restaurant-public'
-     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+     and name = format('%s/logos/logo.webp', :'restaurant_a_id')),
   'Owner puede borrar objeto de su restaurante'
 );
 reset role;
