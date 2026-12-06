@@ -84,6 +84,6 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Continuar construyendo el frontend directamente en GitHub desde el teléfono.** Los componentes UI reutilizables ya están creados. El siguiente paso será adaptar las pantallas existentes para utilizarlos y después desarrollar el módulo de productos y categorías. No declarar instalación, compilación ni pruebas como completadas.
+**Continuar el módulo de productos y categorías.** La primera interfaz interactiva está creada y conectada a la ruta `/productos`. El siguiente paso será editar y eliminar productos, gestionar categorías sin ventanas emergentes y preparar la persistencia en Supabase. No declarar instalación, compilación ni pruebas como completadas.
 
 No se debe pedir al usuario conectar la laptop ni ejecutar comandos locales mientras siga vigente su preferencia de trabajar únicamente desde el teléfono y GitHub.
