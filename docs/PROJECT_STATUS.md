@@ -2,7 +2,7 @@
 
 **Última actualización:** 2026-12-06  
 **Fase:** frontend inicial, diseño de seguridad multi-tenant e implementación inicial de autenticación NestJS  
-**Estado de verificación:** los archivos están registrados en GitHub. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
+**Estado de verificación:** los archivos están registrados en GitHub. Se configuró CI para backend, pero la ejecución aún no se ha validado. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
 
 ## 1. Objetivo y decisiones principales
 
@@ -37,7 +37,7 @@ El catálogo usa estado local temporal. Los datos se pierden al recargar; no exi
 
 ## 3. Backend registrado
 
-Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`, pero todavía no se han ejecutado. No se ha instalado ni compilado el backend. No hay proyecto Supabase conectado.
+Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. La primera ejecución todavía debe revisarse; no se afirma que las pruebas o el build hayan pasado. No hay proyecto Supabase conectado.
 
 ## 4. Modelo de datos inicial
 
@@ -77,7 +77,7 @@ Puntos importantes pendientes:
 3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
 4. Probar que employee no modifica catálogo y manager sí.
 5. Probar que ni siquiera un usuario manager de dos restaurantes puede transferir una fila cambiando su `restaurant_id`.
-6. Ejecutar las pruebas unitarias del AuthGuard, instalar dependencias, compilar y revisar el backend NestJS.
+6. Revisar la primera ejecución de GitHub Actions (instalación, pruebas unitarias y build) y corregir los errores reales que aparezcan. El workflow no ejecuta lint porque aún no existe configuración ESLint en el backend.
 7. Configurar Supabase en entorno de pruebas y comprobar `GET /api/auth/me` con tokens válidos e inválidos.
 8. Ejecutar y probar la RPC de alta atómica de restaurante + owner.
 9. Diseñar policies de Storage antes de habilitar imágenes.
@@ -100,7 +100,7 @@ No crear el proyecto ni ejecutar la migración todavía. Primero se debe complet
 
 ## 8. Próximo paso exacto
 
-Ejecutar las cinco pruebas unitarias del AuthGuard, instalar dependencias, compilar y revisar el backend. Después configurar un proyecto Supabase de pruebas, comprobar `GET /api/auth/me`, aplicar migraciones 0001/0002, ejecutar la auditoría SQL y probar RLS. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
+Revisar el resultado de GitHub Actions para instalación, cinco pruebas unitarias y build del backend. Corregir cualquier error y repetir la ejecución. Después completar la revisión SQL/RLS antes de conectar Supabase. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
 
 ## 9. Regla de continuidad
 
