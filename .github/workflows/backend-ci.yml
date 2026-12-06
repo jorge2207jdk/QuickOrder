@@ -84,6 +84,7 @@ jobs:
           psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/migrations/0002_create_restaurant_with_owner.sql
           psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/migrations/0003_restaurant_team_read_policy.sql
           psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/migrations/0004_restaurant_public_storage.sql
+          psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/migrations/0005_audit_log.sql
 
       - name: Run SQL and RLS integration checks
         env:
@@ -91,3 +92,4 @@ jobs:
         run: |
           psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/tests/postgres_rls_integration.sql
           psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/tests/postgres_storage_integration.sql
+          psql -h localhost -U postgres -d quickorder_test -v ON_ERROR_STOP=1 -f database/tests/postgres_audit_integration.sql
