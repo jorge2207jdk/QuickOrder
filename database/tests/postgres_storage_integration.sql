@@ -146,6 +146,7 @@ select public.storage_test_expect_sqlstate(
 delete from storage.objects
 where bucket_id = 'restaurant-public'
   and name = format('%s/logos/logo.webp', :'restaurant_a_id');
+reset role;
 select public.storage_test_assert(
   (select count(*) = 1 from storage.objects
    where bucket_id = 'restaurant-public'
