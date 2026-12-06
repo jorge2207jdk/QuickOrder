@@ -35,6 +35,7 @@ En el **SQL Editor**, abrir cada archivo del repositorio y ejecutar su contenido
 4. Crear y configurar el bucket como se indica en la sección 2.
 5. `database/migrations/0004_restaurant_public_storage.sql`
 6. `database/migrations/0005_audit_log.sql`
+7. `database/migrations/0006_limit_client_column_privileges.sql`
 
 No continuar si una migración muestra un error. Guardar el mensaje exacto y corregir antes de ejecutar la siguiente.
 
