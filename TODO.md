@@ -21,7 +21,11 @@ Leyenda: [ ] pendiente · [x] completada y verificada · [~] en curso
 - [ ] Revisar/ajustar versiones de dependencias y comprobar instalación/build en un entorno de ejecución.
 - [ ] Ejecutar `npm install` en frontend y esperar a que finalice.
 - [ ] Ejecutar `npm run dev` y comprobar la página en el navegador.
-- [ ] Configurar Tailwind CSS.
+- [ ] Configurar Tailwind CSS o confirmar si se mantiene CSS propio.
+- [x] Crear layout administrativo inicial con navegación.
+- [x] Crear dashboard conceptual con indicadores y pedidos ilustrativos.
+- [x] Crear rutas iniciales y vista conceptual de tienda pública (`/tienda-demo`).
+- [ ] Revisar accesibilidad, contraste y consistencia visual de las pantallas.
 - [ ] Definir sistema de diseño, tipografía, colores y componentes base.
 - [ ] Implementar diseño responsive y verificar modo claro/oscuro.
 
