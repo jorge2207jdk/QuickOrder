@@ -76,6 +76,33 @@ create index categories_restaurant_order_idx on public.categories(restaurant_id,
 create index products_restaurant_category_idx on public.products(restaurant_id, category_id);
 create index products_restaurant_active_idx on public.products(restaurant_id, is_active, is_available);
 
+-- Tenant ownership is immutable after a row is created.
+-- This prevents even a user who belongs to two restaurants from moving
+-- an existing catalog record across tenant boundaries by changing restaurant_id.
+create or replace function public.prevent_restaurant_id_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.restaurant_id is distinct from old.restaurant_id then
+    raise exception 'restaurant_id cannot be changed after record creation'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$;
+
+revoke all on function public.prevent_restaurant_id_change() from public;
+
+create trigger categories_restaurant_id_immutable
+before update of restaurant_id on public.categories
+for each row execute function public.prevent_restaurant_id_change();
+
+create trigger products_restaurant_id_immutable
+before update of restaurant_id on public.products
+for each row execute function public.prevent_restaurant_id_change();
+
 create trigger restaurants_updated_at before update on public.restaurants
 for each row execute function public.set_updated_at();
 create trigger restaurant_members_updated_at before update on public.restaurant_members
