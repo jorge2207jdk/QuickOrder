@@ -63,7 +63,7 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 ## 5. Hallazgos y decisiones pendientes
 
 1. **Privilegios explícitos añadidos:** la migración incluye REVOKE/GRANT para anon y authenticated. Falta ejecutar y comprobar el comportamiento real en Supabase.
-2. **Alta transaccional:** crear restaurante y su membresía owner debe ser una única operación atómica del backend. Si se usa service role, validar identidad y autorización antes de la operación privilegiada.
+2. **Alta transaccional:** la RPC `create_restaurant_with_owner` crea restaurante y membresía owner en una sola transacción usando `auth.uid()`. Se reforzó la validación de nombre (2–120 caracteres), slug, zona horaria existente y descripción (máximo 2000 caracteres). La unicidad del slug la impone la tabla. Aún no se ejecutó la función en PostgreSQL; hay que comprobar propietario/ACL y rollback en Supabase de pruebas.
 3. **Membresías:** la policy actual permite a cada usuario leer solo su propia fila de membresía. La lectura del equipo por Owner/Admin/Manager deberá añadirse con una policy específica cuando se diseñe esa pantalla.
 4. **Roles:** los roles iniciales están codificados en un CHECK y en las policies. Los permisos configurables se diseñarán después, sin aceptar roles enviados por el cliente como prueba de autorización.
 5. **Storage:** todavía no hay buckets ni policies. Antes de subir logos/fotos se debe definir una ruta con el ID del restaurante, validar el acceso y evitar que un usuario escriba/borre archivos de otro restaurante. Las imágenes públicas de tiendas publicadas requieren una estrategia de lectura pública separada.
@@ -75,7 +75,7 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 
 ## 6. Condiciones para aprobar esta etapa
 
-- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated. El archivo `database/tests/rls_security_audit.sql` contiene consultas de solo lectura para revisar grants, policies, RLS, funciones, triggers y FK.
+- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated. El archivo `database/tests/rls_security_audit.sql` contiene consultas de solo lectura para revisar grants, policies, RLS, funciones, privilegios EXECUTE efectivos, triggers y FK.
 - Ejecutar pruebas negativas y positivas con dos restaurantes y varios usuarios, incluyendo el intento de cambiar `restaurant_id`.
 - Confirmar que un usuario inactivo pierde acceso inmediatamente.
 - Confirmar que employee no puede mutar catálogo y manager sí.
@@ -84,4 +84,4 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 - Definir el modelo de acceso de NestJS (JWT de usuario o service role protegido).
 - Diseñar y probar policies de Storage antes de habilitar carga de imágenes.
 
-**Supabase todavía no debe conectarse.** Cuando se hayan completado y revisado las condiciones anteriores, se avisará expresamente: **«Ya es momento de conectar Supabase»**.
+**Estado de CI:** GitHub Actions ejecutó instalación de dependencias, las cinco pruebas de `AuthGuard` y `nest build`; los tres pasos finalizaron correctamente el 6 de diciembre de 2026. Esto valida el backend inicial, no la migración SQL.\n\n**Supabase todavía no debe conectarse.** Cuando se hayan completado y revisado las condiciones anteriores, se avisará expresamente: **«Ya es momento de conectar Supabase»**.
