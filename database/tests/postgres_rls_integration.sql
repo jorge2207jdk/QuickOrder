@@ -36,6 +36,60 @@ begin
 end;
 $function$;
 
+-- Auditar las funciones SECURITY DEFINER: propietario de confianza,
+-- search_path vacío y EXECUTE limitado a authenticated.
+do $audit$
+declare
+  fn record;
+  expected_functions text[] := array[
+    'is_restaurant_member(uuid)',
+    'has_restaurant_role(uuid,text[])',
+    'create_restaurant_with_owner(text,text,text,text)'
+  ];
+begin
+  for fn in
+    select
+      p.oid,
+      p.oid::regprocedure::text as signature,
+      p.prosecdef,
+      p.proconfig,
+      owner_role.rolsuper,
+      owner_role.rolbypassrls
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    join pg_roles owner_role on owner_role.oid = p.proowner
+    where n.nspname = 'public'
+      and p.oid::regprocedure::text = any(expected_functions)
+  loop
+    if not fn.prosecdef then
+      raise exception 'Function % must be SECURITY DEFINER', fn.signature;
+    end if;
+    if not (fn.rolsuper or fn.rolbypassrls) then
+      raise exception 'Function % owner is not a trusted database role', fn.signature;
+    end if;
+    if not coalesce(fn.proconfig @> array['search_path=""'], false) then
+      raise exception 'Function % must have an empty search_path', fn.signature;
+    end if;
+    if has_function_privilege('anon', fn.oid, 'EXECUTE') then
+      raise exception 'anon must not execute %', fn.signature;
+    end if;
+    if not has_function_privilege('authenticated', fn.oid, 'EXECUTE') then
+      raise exception 'authenticated must execute %', fn.signature;
+    end if;
+  end loop;
+
+  if (
+    select count(*)
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.oid::regprocedure::text = any(expected_functions)
+  ) <> cardinality(expected_functions) then
+    raise exception 'One or more expected SECURITY DEFINER functions are missing';
+  end if;
+end;
+$audit$;
+
 insert into auth.users (id) values
   ('11111111-1111-4111-8111-111111111111'),
   ('22222222-2222-4222-8222-222222222222'),
