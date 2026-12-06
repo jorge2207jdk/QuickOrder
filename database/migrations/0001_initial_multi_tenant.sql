@@ -127,6 +127,18 @@ revoke all on function public.has_restaurant_role(uuid, text[]) from public;
 grant execute on function public.is_restaurant_member(uuid) to authenticated;
 grant execute on function public.has_restaurant_role(uuid, text[]) to authenticated;
 
+-- Explicit table privileges: RLS policies do not grant SQL privileges by themselves.
+-- Start from no client table privileges, then grant only what the policies are designed to allow.
+revoke all on table public.restaurants, public.restaurant_members,
+  public.categories, public.products from anon, authenticated;
+
+grant select on table public.restaurants, public.categories, public.products
+  to anon, authenticated;
+grant select on table public.restaurant_members to authenticated;
+
+grant insert, update, delete on table public.categories, public.products
+  to authenticated;
+
 alter table public.restaurants enable row level security;
 alter table public.restaurant_members enable row level security;
 alter table public.categories enable row level security;
