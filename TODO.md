@@ -43,6 +43,8 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
 - [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
 - [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
+- [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; pendientes de ejecutar).
+- [ ] Ejecutar pruebas unitarias, build y lint del backend; corregir los errores encontrados.
 - [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
