@@ -1,7 +1,9 @@
 import { Module } from "@nestjs/common";
+import { AuthModule } from "./auth/auth.module";
+import { SupabaseModule } from "./supabase/supabase.module";
 
 @Module({
-  imports: [],
+  imports: [SupabaseModule, AuthModule],
   controllers: [],
   providers: [],
 })
