@@ -29,7 +29,7 @@ Crear en cada restaurante una categoría y dos productos: uno activo y otro inac
 | R07 | Usuario A | Intentar leer filas privadas de B | No devuelve filas |
 | R08 | Usuario A3 inactivo | Leer datos privados de A | No devuelve filas |
 | R09 | Usuario C | Leer datos privados de A y B | No devuelve filas |
-| R10 | Usuario A2 employee | Leer catálogo interno de A | Permitido |
+| R10 | Usuario A2 employee | Leer catálogo interno de A | Permitido |\n| R11 | Owner/Admin/Manager | Listar miembros de su restaurante | Permitido solo dentro de su tenant |\n| R12 | Employee | Listar miembros de su restaurante | Solo puede leer su propia membresía |\n| R13 | Manager de A | Listar miembros de B | No devuelve filas |
 
 ## 3. Casos de escritura
 
@@ -77,7 +77,7 @@ A través de la RPC `create_restaurant_with_owner` desde un cliente Supabase vin
 
 No se debe probar esta operación usando llamadas desde React con service role.
 
-## 6. Ejecución automatizada previa a Supabase\n\nGitHub Actions aplicó las migraciones 0001/0002 en PostgreSQL 16 usando `postgres_test_bootstrap.sql`, que simula únicamente los roles `anon`/`authenticated`, `auth.users` y `auth.uid()` necesarios. `postgres_rls_integration.sql` aprobó las pruebas de aislamiento entre restaurantes, lectura pública, permisos de employee, inmutabilidad de `restaurant_id`, validaciones de la RPC y FK compuesta. También se añadieron comprobaciones de propietario de confianza, `SECURITY DEFINER`, `search_path` vacío y privilegios EXECUTE de las funciones sensibles.\n\nEste entorno detecta errores SQL y parte del comportamiento PostgreSQL/RLS, pero **no es una instancia Supabase real**. No valida configuración específica de Supabase, Auth real, dashboard ni Storage. Las pruebas reales siguen siendo obligatorias antes de conectar el frontend.\n\n## 7. Cómo registrar resultados
+## 6. Ejecución automatizada previa a Supabase\n\nGitHub Actions aplica las migraciones 0001/0002/0003 en PostgreSQL 16 usando `postgres_test_bootstrap.sql`, que simula únicamente los roles `anon`/`authenticated`, `auth.users` y `auth.uid()` necesarios. `postgres_rls_integration.sql` aprobó las pruebas de aislamiento entre restaurantes, lectura pública, permisos de employee, inmutabilidad de `restaurant_id`, validaciones de la RPC, FK compuesta y visibilidad tenant-scoped de membresías para owner/manager/employee. También se añadieron comprobaciones de propietario de confianza, `SECURITY DEFINER`, `search_path` vacío y privilegios EXECUTE de las funciones sensibles.\n\nEste entorno detecta errores SQL y parte del comportamiento PostgreSQL/RLS, pero **no es una instancia Supabase real**. No valida configuración específica de Supabase, Auth real, dashboard ni Storage. Las pruebas reales siguen siendo obligatorias antes de conectar el frontend.\n\n## 7. Cómo registrar resultados
 
 Para cada caso registrar:
 
