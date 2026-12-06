@@ -227,6 +227,9 @@ reset role;
 
 -- Una membresía desactivada debe perder acceso al catálogo inmediatamente.
 reset role;
+update public.restaurants
+set is_published = false
+where id = :'restaurant_a_id'::uuid;
 update public.restaurant_members
 set is_active = false
 where restaurant_id = :'restaurant_a_id'::uuid
@@ -239,7 +242,7 @@ select public.test_assert(
   'La membresía inactiva pierde lectura del catálogo de A'
 );
 select public.test_assert(
-  (select count(*) = 1 from public.categories
+  (select count(*) = 2 from public.categories
    where restaurant_id = :'restaurant_c_id'::uuid),
   'El usuario conserva acceso al restaurante C donde sigue siendo manager'
 );
@@ -248,6 +251,9 @@ select public.test_expect_sqlstate(
   '42501'
 );
 reset role;
+update public.restaurants
+set is_published = true
+where id = :'restaurant_a_id'::uuid;
 
 -- Un usuario cliente no puede cambiar el tenant; el trigger también se comprueba
 -- bajo el rol administrador de la base de datos para verificar la defensa adicional.
