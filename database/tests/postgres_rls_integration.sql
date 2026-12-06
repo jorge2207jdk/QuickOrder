@@ -108,12 +108,20 @@ select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222
 select public.create_restaurant_with_owner('Restaurante C', 'restaurante-c') as restaurant_c_id \gset
 reset role;
 
--- Crear empleado y catálogo de prueba como administrador de la base de datos.
+-- Crear empleado, encargado y catálogo de prueba como administrador de la base de datos.
 insert into public.restaurant_members (restaurant_id, user_id, role, is_active)
 values (
   :'restaurant_a_id'::uuid,
   '33333333-3333-4333-8333-333333333333',
   'employee',
+  true
+);
+
+insert into public.restaurant_members (restaurant_id, user_id, role, is_active)
+values (
+  :'restaurant_c_id'::uuid,
+  '33333333-3333-4333-8333-333333333333',
+  'manager',
   true
 );
 
@@ -146,6 +154,18 @@ select public.test_assert(
   (select count(*) = 0 from public.products where restaurant_id = :'restaurant_c_id'::uuid),
   'Owner A no debe ver productos privados de B'
 );
+select public.test_assert(
+  (select count(*) = 2 from public.restaurant_members where restaurant_id = :'restaurant_a_id'::uuid),
+  'Owner A puede listar el equipo de su restaurante'
+);
+select public.test_assert(
+  (select count(*) = 1 from public.restaurant_members where restaurant_id = :'restaurant_b_id'::uuid),
+  'Owner A puede listar miembros de su segundo restaurante'
+);
+select public.test_assert(
+  (select count(*) = 0 from public.restaurant_members where restaurant_id = :'restaurant_c_id'::uuid),
+  'Owner A no puede listar miembros de un restaurante ajeno'
+);
 
 -- Un empleado puede leer el catálogo interno, pero no modificarlo.
 reset role;
@@ -154,6 +174,18 @@ select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333
 select public.test_assert(
   (select count(*) = 1 from public.categories where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
   'Empleado activo debe leer el catálogo de su restaurante'
+);
+select public.test_assert(
+  (select count(*) = 1 from public.restaurant_members where restaurant_id = :'restaurant_a_id'::uuid),
+  'Employee solo puede ver su propia membresía dentro de A'
+);
+select public.test_assert(
+  (select count(*) = 2 from public.restaurant_members where restaurant_id = :'restaurant_c_id'::uuid),
+  'Manager puede listar el equipo de su propio restaurante C'
+);
+select public.test_assert(
+  (select count(*) = 0 from public.restaurant_members where restaurant_id = :'restaurant_b_id'::uuid),
+  'Manager no puede listar miembros de un restaurante ajeno B'
 );
 select public.test_expect_sqlstate(
   format('insert into public.categories (restaurant_id, name) values (%L::uuid, %L)', :'restaurant_a_id', 'Categoría no permitida'),
