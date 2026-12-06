@@ -35,6 +35,8 @@ begin
 end;
 $function$;
 
+insert into storage.buckets (id, name, public) values ('other-bucket', 'other-bucket', false);
+
 select public.storage_test_assert(
   (select public and file_size_limit = 5242880
           and allowed_mime_types = array['image/jpeg','image/png','image/webp']::text[]
@@ -121,11 +123,14 @@ select public.storage_test_expect_sqlstate(
        values ('restaurant-public', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/products/employee.webp')$sql$,
   '42501'
 );
-select public.storage_test_expect_sqlstate(
-  $sql$delete from storage.objects
-       where bucket_id = 'restaurant-public'
-         and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'$sql$,
-  '42501'
+delete from storage.objects
+where bucket_id = 'restaurant-public'
+  and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp';
+select public.storage_test_assert(
+  (select count(*) = 1 from storage.objects
+   where bucket_id = 'restaurant-public'
+     and name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/logos/logo.webp'),
+  'Employee no puede borrar archivos del restaurante'
 );
 
 -- Manager C puede administrar imágenes de C, no de A.
