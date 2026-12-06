@@ -1,6 +1,6 @@
 # Diseño de acceso a Supabase Storage — QuickOrder
 
-**Estado:** diseño propuesto; todavía no hay buckets ni políticas ejecutadas en Supabase.
+**Estado:** migración 0004 y pruebas automatizadas creadas; ejecución aprobada en PostgreSQL CI pendiente de confirmar. No se ha aplicado en Supabase.
 **Objetivo:** permitir que cada restaurante gestione imágenes públicas de su tienda sin poder escribir, sustituir ni borrar archivos de otro restaurante.
 
 ## 1. Clasificación de archivos
@@ -52,7 +52,7 @@ El backend debe validar además que el recurso relacionado (producto/categoría)
 | Borrar imagen | No | No | Sí, en su restaurante |
 | Escribir en la carpeta de otro restaurante | No | No | No |
 
-Las políticas de Storage deben validar `bucket_id`, la forma exacta de la ruta y `public.has_restaurant_role(...)`. Las operaciones de UPDATE deben comprobar tanto la fila anterior como la nueva ruta para impedir mover un objeto entre restaurantes.
+La migración `database/migrations/0004_restaurant_public_storage.sql` configura el bucket y políticas para SELECT autenticado, INSERT, UPDATE y DELETE. Las policies validan `bucket_id`, el patrón exacto de ruta y `public.has_restaurant_role(...)`. UPDATE valida tanto la fila anterior como la nueva ruta para impedir mover un objeto entre restaurantes. El acceso público de descarga se realiza por la URL del bucket; no se concede SELECT SQL anónimo ni listado anónimo.
 
 ## 5. Pruebas requeridas antes de habilitar Storage
 
@@ -68,9 +68,12 @@ Las políticas de Storage deben validar `bucket_id`, la forma exacta de la ruta 
 
 ## 6. Plan de implementación
 
-- Crear una migración específica para configurar el bucket y las políticas de `storage.objects`, después de confirmar compatibilidad con el esquema Storage de Supabase.
-- Añadir un entorno de prueba PostgreSQL que simule solo las tablas/funciones Storage necesarias para probar las expresiones de política; esto no sustituye Supabase.
+- [x] Crear migración `0004_restaurant_public_storage.sql` para el bucket y las policies de `storage.objects`.
+- [x] Añadir un entorno PostgreSQL CI con una simulación mínima de `storage.buckets` y `storage.objects`; no reproduce el servicio Storage ni sustituye Supabase.
+- [x] Añadir casos automatizados de aislamiento de rutas, escritura, reemplazo, borrado, employee, manager y usuario anónimo.
+- [ ] Confirmar la ejecución aprobada de la nueva CI y revisar sus logs.
+- [ ] Aplicar y probar el bucket en un proyecto Supabase de pruebas antes de conectar el frontend.
 - Aplicar la migración y probar con usuarios reales en un proyecto Supabase de pruebas antes de conectar el frontend.
 - Mantener las credenciales privilegiadas fuera de React y del repositorio.
 
-**No conectar Supabase todavía.** Este documento define el diseño y los casos de prueba; no crea un bucket ni demuestra que las políticas estén activas.
+**No conectar Supabase todavía.** La CI PostgreSQL solo verifica las expresiones RLS sobre un esquema simulado; no demuestra que el servicio Supabase Storage real acepte la migración ni aplica un bucket. La configuración MIME/tamaño se aplica en el servicio Storage y deberá verificarse en el proyecto de pruebas.
