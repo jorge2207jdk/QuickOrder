@@ -1,6 +1,6 @@
 # Preparación del entorno de pruebas en Supabase
 
-Esta guía se usará cuando se autorice conectar QuickOrder. No crear el proyecto ni copiar claves hasta recibir esa indicación.
+El preflight de GitHub Actions y la revisión estática de seguridad están aprobados. Ya se puede crear un proyecto Supabase de pruebas siguiendo esta guía. No usar datos reales ni crear todavía el entorno de producción.
 
 ## 1. Crear un proyecto de pruebas
 
