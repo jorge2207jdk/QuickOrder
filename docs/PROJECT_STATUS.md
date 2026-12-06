@@ -1,7 +1,7 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** frontend inicial, seguridad multi-tenant y diseño de acceso NestJS–Supabase  
+**Fase:** frontend inicial, diseño de seguridad multi-tenant e implementación inicial de autenticación NestJS  
 **Estado de verificación:** los archivos están registrados en GitHub. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
 
 ## 1. Objetivo y decisiones principales
@@ -37,7 +37,7 @@ El catálogo usa estado local temporal. Los datos se pierden al recargar; no exi
 
 ## 3. Backend registrado
 
-Existe una estructura mínima inicial de NestJS en GitHub. Todavía faltan módulos de negocio, autenticación, autorización, conexión a datos, validación, pruebas y build.
+Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Todavía no se ha instalado, compilado ni probado el backend. No hay proyecto Supabase conectado.
 
 ## 4. Modelo de datos inicial
 
@@ -64,8 +64,10 @@ La migración contiene funciones helper de membresía/rol, policies RLS, privile
 - `database/tests/rls_security_audit.sql`: consultas de solo lectura para inspeccionar grants, policies, RLS, funciones helper, RPC, triggers y claves foráneas después de aplicar las migraciones en un entorno de pruebas.
 - `database/migrations/0002_create_restaurant_with_owner.sql`: RPC propuesta que crea restaurante y membresía owner de forma atómica usando `auth.uid()`.
 - `docs/AUTHENTICATION_AND_SUPABASE_ACCESS.md`: flujo JWT del usuario entre React, NestJS y Supabase; cliente por petición y reglas para secretos.
+- `backend/src/auth/` y `backend/src/supabase/`: guard, controlador `/api/auth/me`, módulos y cliente Supabase vinculado al JWT.
+- `backend/.env.example`: nombres de variables necesarias, con valores de ejemplo no secretos.
 
-Decisión de acceso definida: NestJS validará el JWT con Supabase Auth y reenviará el JWT del usuario en un cliente Supabase asociado a esa petición. Así RLS evalúa `auth.uid()` para el usuario real. No se usará `service_role` para operaciones normales. El diseño está documentado, pero no implementado.
+Decisión de acceso definida: NestJS valida el JWT con Supabase Auth y reenvía el JWT del usuario en un cliente Supabase asociado a esa petición. Así RLS evalúa `auth.uid()` para el usuario real. No se usa `service_role` para operaciones normales. La implementación inicial está registrada en GitHub, pero no se ha instalado, compilado ni probado.
 
 Puntos importantes pendientes:
 
@@ -74,7 +76,8 @@ Puntos importantes pendientes:
 3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
 4. Probar que employee no modifica catálogo y manager sí.
 5. Probar que ni siquiera un usuario manager de dos restaurantes puede transferir una fila cambiando su `restaurant_id`.
-7. Implementar y probar en NestJS el guard que valida JWT con Supabase Auth y el cliente Supabase ligado al token de cada petición.
+6. Instalar dependencias, compilar y probar el backend NestJS.
+7. Configurar Supabase en entorno de pruebas y comprobar `GET /api/auth/me` con tokens válidos e inválidos.
 8. Ejecutar y probar la RPC de alta atómica de restaurante + owner.
 9. Diseñar policies de Storage antes de habilitar imágenes.
 10. Definir auditoría y ciclo de vida de eliminación.
@@ -96,7 +99,7 @@ No crear el proyecto ni ejecutar la migración todavía. Primero se debe complet
 
 ## 8. Próximo paso exacto
 
-Implementar en NestJS el guard JWT y el cliente Supabase por petición conforme a `docs/AUTHENTICATION_AND_SUPABASE_ACCESS.md`. Después de revisar esa implementación, crear el proyecto Supabase de pruebas, aplicar migraciones 0001/0002, ejecutar la auditoría SQL y probar RLS. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
+Verificar la implementación inicial del backend NestJS: instalar dependencias, compilar y probar el guard. Después configurar un proyecto Supabase de pruebas, comprobar `GET /api/auth/me`, aplicar migraciones 0001/0002, ejecutar la auditoría SQL y probar RLS. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
 
 ## 9. Regla de continuidad
 
