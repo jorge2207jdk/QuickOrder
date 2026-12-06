@@ -50,7 +50,8 @@ where n.nspname = 'public'
     'has_restaurant_role',
     'prevent_restaurant_id_change',
     'set_updated_at',
-    'create_restaurant_with_owner'
+    'create_restaurant_with_owner',
+    'write_audit_log'
   )
 order by p.proname;
 
@@ -67,7 +68,8 @@ where n.nspname = 'public'
   and p.proname in (
     'is_restaurant_member',
     'has_restaurant_role',
-    'create_restaurant_with_owner'
+    'create_restaurant_with_owner',
+    'write_audit_log'
   )
 order by roles.rolname, function_signature;
 
