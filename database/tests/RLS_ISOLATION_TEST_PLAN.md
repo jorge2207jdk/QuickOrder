@@ -1,6 +1,6 @@
 # Plan de pruebas de aislamiento RLS — QuickOrder
 
-**Estado:** casos de prueba diseñados. Se añadió un conjunto automatizado de integración PostgreSQL para CI; primera ejecución pendiente. Las pruebas con un proyecto Supabase real y usuarios reales siguen sin ejecutarse.  
+**Estado:** pruebas automatizadas PostgreSQL CI aprobadas. Las pruebas con un proyecto Supabase real y usuarios reales siguen pendientes.  
 **Objetivo:** demostrar que ningún usuario puede leer o modificar datos de otro restaurante.
 
 ## 1. Datos de prueba requeridos
@@ -77,7 +77,7 @@ A través de la RPC `create_restaurant_with_owner` desde un cliente Supabase vin
 
 No se debe probar esta operación usando llamadas desde React con service role.
 
-## 6. Ejecución automatizada previa a Supabase\n\nEl workflow de GitHub Actions ahora aplica las migraciones en PostgreSQL 16 usando `postgres_test_bootstrap.sql`, que simula únicamente los roles `anon`/`authenticated`, `auth.users` y `auth.uid()` necesarios para las migraciones. `postgres_rls_integration.sql` comprueba aislamiento entre restaurantes, lectura pública, permisos de employee, inmutabilidad de `restaurant_id`, validaciones de la RPC y FK compuesta.\n\nEste entorno detecta errores de sintaxis y parte del comportamiento PostgreSQL/RLS, pero **no es una instancia Supabase real**. No valida configuración específica de Supabase, Auth real, dashboard, Storage ni comportamiento completo del proveedor. Las pruebas reales siguen siendo obligatorias antes de conectar el frontend.\n\n## 7. Cómo registrar resultados
+## 6. Ejecución automatizada previa a Supabase\n\nGitHub Actions aplicó las migraciones 0001/0002 en PostgreSQL 16 usando `postgres_test_bootstrap.sql`, que simula únicamente los roles `anon`/`authenticated`, `auth.users` y `auth.uid()` necesarios. `postgres_rls_integration.sql` aprobó las pruebas de aislamiento entre restaurantes, lectura pública, permisos de employee, inmutabilidad de `restaurant_id`, validaciones de la RPC y FK compuesta. También se añadieron comprobaciones de propietario de confianza, `SECURITY DEFINER`, `search_path` vacío y privilegios EXECUTE de las funciones sensibles.\n\nEste entorno detecta errores SQL y parte del comportamiento PostgreSQL/RLS, pero **no es una instancia Supabase real**. No valida configuración específica de Supabase, Auth real, dashboard ni Storage. Las pruebas reales siguen siendo obligatorias antes de conectar el frontend.\n\n## 7. Cómo registrar resultados
 
 Para cada caso registrar:
 
