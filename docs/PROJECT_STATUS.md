@@ -2,7 +2,7 @@
 
 **Actualización:** 6 de diciembre de 2026  
 **Fase:** preflight de seguridad completado. Listo para conectar un proyecto Supabase de pruebas y validar sus servicios reales antes de conectar el frontend.  
-**Última ejecución aprobada:** [GitHub Actions 47646951722](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47646741041), commit `bbc5700e6c6748b3c538477e8401d3ffe25ed307`. Ambos jobs finalizaron correctamente: instalación, auditoría de dependencias con 0 vulnerabilidades, ESLint, TypeScript typecheck, 5/5 pruebas Vitest y build NestJS; además, PostgreSQL 16 aplicó migraciones 0001–0006 y aprobó pruebas RLS, Storage, auditoría y grants por columna.
+**Última ejecución aprobada:** [GitHub Actions 47646951722](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47646951722), commit `bbc5700e6c6748b3c538477e8401d3ffe25ed307`. Ambos jobs finalizaron correctamente: instalación, auditoría de dependencias con 0 vulnerabilidades, ESLint, TypeScript typecheck, 5/5 pruebas Vitest y build NestJS; además, PostgreSQL 16 aplicó migraciones 0001–0006 y aprobó pruebas RLS, Storage, auditoría y grants por columna.
 
 ## 1. Objetivo y arquitectura
 
