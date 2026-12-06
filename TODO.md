@@ -23,8 +23,8 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Registrar estructura mínima inicial de NestJS en GitHub.
 - [ ] Completar módulos y configuración de NestJS.
 - [ ] Implementar autenticación y validación de JWT.
-- [ ] Definir autorización por restaurante, rol y permiso.
-- [ ] Implementar alta transaccional de restaurante + owner.
+- [ ] Implementar autorización por restaurante, rol y permiso.
+- [x] Diseñar RPC para alta transaccional de restaurante + owner (migración 0002 propuesta; pendiente de ejecutar y probar).
 - [ ] Crear pruebas unitarias y de integración.
 
 ## D. Base de datos y seguridad
@@ -37,8 +37,13 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Diseñar plan de pruebas de aislamiento entre dos restaurantes.
 - [x] Crear consultas SQL de solo lectura para auditar grants, policies, RLS, funciones y triggers.
 - [ ] Revisar el SQL completo y validar privilegios efectivos en Supabase de pruebas.
+- [x] Corregir delimitadores SQL de funciones en la migración 0001.
+- [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner (no ejecutada).
+- [x] Documentar flujo JWT de usuario y acceso a Supabase desde NestJS.
 - [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
-- [ ] Definir y probar el modelo de acceso de NestJS (JWT de usuario o service role protegido).
+- [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS (documentado; pendiente de implementar y probar).
+- [ ] Implementar guard NestJS para validar JWT con Supabase Auth.
+- [ ] Implementar cliente Supabase por petición que reenvíe el JWT del usuario; nunca compartir tokens entre usuarios.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
 - [ ] Crear proyecto Supabase y aplicar migraciones solo después de aprobar seguridad.
@@ -74,6 +79,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Preparar el entorno de pruebas y validar la migración SQL, incluyendo los triggers que hacen inmutable el restaurante propietario de cada categoría/producto.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Completar la revisión de las migraciones 0001/0002 y preparar la implementación del guard JWT y cliente Supabase por petición en NestJS. Luego crear el proyecto Supabase de pruebas, aplicar migraciones y ejecutar auditoría/RLS.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
