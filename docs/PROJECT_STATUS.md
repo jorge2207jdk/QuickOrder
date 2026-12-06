@@ -1,172 +1,102 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** primera interfaz del frontend y diseño inicial del esquema de base de datos  
-**Estado general:** estructura inicial y pantallas conceptuales del panel y tienda creadas en GitHub. No se ha ejecutado instalación, lint ni build; la interfaz aún no está verificada en navegador.
+**Fase:** frontend inicial y revisión de seguridad del esquema multi-tenant  
+**Estado de verificación:** los archivos están registrados en GitHub. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
 
-## 1. Resumen ejecutivo
+## 1. Objetivo y decisiones principales
 
-QuickOrder será una plataforma web gratuita para múltiples restaurantes y cafeterías. Cada negocio tendrá su propio espacio de administración y tienda pública. El cliente podrá hacer pedidos sin crear una cuenta obligatoriamente.
+QuickOrder será una plataforma web gratuita para múltiples restaurantes y cafeterías. Cada negocio tendrá su espacio administrativo y tienda pública. El cliente podrá realizar pedidos sin registrarse obligatoriamente.
 
-El proyecto se construirá desde cero con frontend, backend y base de datos. El repositorio GitHub será el punto central para documentación, tareas, decisiones y código. El usuario ha indicado que el trabajo se realizará desde el teléfono directamente en GitHub; no conectar ni sincronizar la carpeta de la laptop.
+- Interfaz en español, moderna, responsive, con temas claro y oscuro.
+- Frontend: React + TypeScript + Vite; CSS propio.
+- Backend: NestJS + TypeScript, monolito modular.
+- Datos: Supabase PostgreSQL; autenticación Supabase Auth; archivos Supabase Storage.
+- Repositorio GitHub como fuente de código y documentación.
+- Despliegue previsto: Render.
+- Trabajo actual desde el teléfono directamente en GitHub; no solicitar conexión con laptop ni sincronización local.
+- QuickOrder no cobrará suscripciones ni tendrá planes de pago.
+- Aislamiento estricto de datos por restaurante.
+- Pedido de cliente sin registro obligatorio; entrega y recogida.
+- Onboarding guiado que se puede omitir y acceso directo.
 
-## 2. Decisiones confirmadas
+## 2. Frontend registrado
 
-| Área | Decisión |
-|---|---|
-| Idioma | Español en toda la interfaz |
-| Modelo comercial | 100 % gratuito; sin suscripciones ni planes |
-| Arquitectura | Frontend + backend modular + base de datos |
-| Frontend | React + TypeScript + Vite |
-| CSS | CSS propio, con componentes y variables compartidas; Tailwind no está configurado |
-| Backend | NestJS + TypeScript, monolito modular |
-| Base de datos | Supabase PostgreSQL |
-| Autenticación | Supabase Auth |
-| Archivos | Supabase Storage |
-| Paquetes | npm; evitar pnpm |
-| Repositorio | GitHub |
-| Despliegue previsto | Render + Supabase |
-| Multi-tenancy | Aislamiento de datos por restaurante |
-| Acceso del cliente | Pedidos sin registro obligatorio; cuenta opcional |
-| Modos de pedido | Entrega y recogida |
-| Temas | Claro y oscuro, manual o automático |
-| Onboarding | Configuración guiada que se puede omitir y acceso directo |
-| Personal | Roles predefinidos y permisos personalizables |
-| Cupones | Manuales y promociones automáticas |
-| Fidelización | Solo niveles; no puntos |
-| Caja | Módulo opcional |
-| Mesas/reservas | Módulo opcional |
-| Reparto | Repartidores propios del restaurante |
-| Respaldos | Manuales, con procedimiento de exportación y restauración |
-| Integraciones | Seleccionables por restaurante |
-| Búsqueda | Global, siempre respetando permisos |
-| Precio del producto | QuickOrder no cobra a los restaurantes |
+Archivos y pantallas iniciales guardadas en GitHub:
 
-## 3. Trabajo realizado en la laptop
+- Estructura base de React/Vite/TypeScript.
+- Layout administrativo con barra lateral oscura y navegación.
+- Dashboard conceptual con métricas y pedidos ilustrativos.
+- Vista conceptual de tienda pública en `/tienda-demo`.
+- Componentes reutilizables: Button, Card, Badge, PageHeader y EmptyState.
+- Catálogo en `/productos`: búsqueda, filtro por categoría, crear/editar/eliminar productos, cambiar disponibilidad, crear/renombrar/eliminar categorías vacías.
 
-### Carpeta y estructura inicial
+El catálogo usa estado local temporal. Los datos se pierden al recargar; no existe persistencia conectada a una API o base de datos. Los módulos secundarios son vistas preliminares o marcadores de posición.
 
-Se creó y abrió en Visual Studio Code la carpeta:
+**No se ha comprobado visualmente en navegador ni se ha ejecutado lint/build.** No afirmar que el frontend está funcionando hasta disponer de esa verificación.
 
-`C:\QuickOrder`
+## 3. Backend registrado
 
-Se crearon estas carpetas y archivos iniciales:
+Existe una estructura mínima inicial de NestJS en GitHub. Todavía faltan módulos de negocio, autenticación, autorización, conexión a datos, validación, pruebas y build.
 
-- `frontend/`
-- `backend/`
-- `database/`
-- `database/migrations/`
-- `database/seeds/`
-- `database/documentation/`
-- `docs/`
-- `README.md`
-- `.gitignore`
+## 4. Modelo de datos inicial
 
-También se prepararon subcarpetas para frontend y backend. La estructura local se vio en una captura del Explorador de Visual Studio Code.
+Migración: `database/migrations/0001_initial_multi_tenant.sql`  
+Modelo: `database/documentation/INITIAL_DATA_MODEL.md`
 
-### Inicio del scaffolding de Vite
+Tablas iniciales:
 
-Se ejecutó desde PowerShell, en `C:\QuickOrder`:
+- `restaurants`
+- `restaurant_members`
+- `categories`
+- `products`
 
-```powershell
-npm create vite@latest frontend -- --template react-ts
-```
+La FK compuesta de productos y categorías impide referenciar una categoría que no pertenezca al mismo restaurante.
 
-Durante el asistente interactivo se eligió:
+La migración contiene funciones helper de membresía/rol, policies RLS y ahora privilegios explícitos mínimos para `anon` y `authenticated`. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
 
-- Directorio no vacío: **Ignore files and continue**.
-- Linter: **ESLint**.
-- Vite DevTools: **No**.
-- Instalar con npm y arrancar ahora: **Yes**.
+**La migración no se ha ejecutado ni probado. No existe todavía un proyecto Supabase conectado.**
 
-El proceso llegó al mensaje `Installing dependencies with npm`, pero el usuario lo canceló voluntariamente antes de que terminara.
+## 5. Revisión de seguridad añadida
 
-**No está confirmado** si quedaron todas las dependencias instaladas, si el scaffolding terminó por completo o si el servidor puede arrancar. No declarar esta etapa completada hasta comprobar los archivos y ejecutar la instalación/build.
+- `database/documentation/SECURITY_AND_RLS_REVIEW.md`: amenazas, límites de confianza, grants, matriz de autorización y decisiones pendientes.
+- `database/tests/RLS_ISOLATION_TEST_PLAN.md`: casos de lectura/escritura e integridad para dos restaurantes y usuarios de distintos roles.
 
-## 4. Estructura inicial creada directamente en GitHub
+Puntos importantes pendientes:
 
-Se añadieron archivos base para trabajar desde el repositorio, sin sincronizar la laptop:
+1. Validar grants y policies en un proyecto Supabase de pruebas.
+2. Ejecutar pruebas con usuarios creados mediante Supabase Auth.
+3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
+4. Probar que employee no modifica catálogo y manager sí.
+5. Definir cómo NestJS accede a Supabase: JWT del usuario o service role protegido. Si se usa service role, la clave solo estará en el servidor y NestJS debe autorizar explícitamente cada operación.
+6. Implementar alta de restaurante y membresía owner en una transacción atómica.
+7. Diseñar policies de Storage antes de habilitar imágenes.
+8. Definir auditoría y ciclo de vida de eliminación.
 
-### Frontend
-- `frontend/package.json`
-- `frontend/index.html`
-- `frontend/vite.config.ts`
-- `frontend/tsconfig.json`
-- `frontend/src/main.tsx`
-- `frontend/src/App.tsx`
-- `frontend/src/styles.css`
+## 6. Seguridad y secretos
 
-Se sustituyó la pantalla de bienvenida por una primera estructura navegable: layout administrativo con barra lateral oscura, resumen con métricas ilustrativas, navegación para módulos previstos y vista conceptual de tienda en `/tienda-demo`. Se añadió `react-router-dom` como dependencia. Los módulos secundarios son marcadores de posición; no tienen lógica real ni datos conectados. Los estilos usan CSS propio; Tailwind todavía no está configurado. Se incluyeron reglas responsive y de preferencia de tema del sistema, pendientes de comprobación visual. Se añadieron componentes reutilizables `Button`, `Card`, `Badge`, `PageHeader` y `EmptyState` en `frontend/src/components/ui/`, junto con sus estilos. La página `/productos` ya usa estos componentes y permite buscar, filtrar, crear, editar y eliminar productos, activar/desactivar disponibilidad, y crear/renombrar/eliminar categorías vacías. Se impide eliminar categorías que todavía tienen productos asociados. Todo funciona con estado local temporal y confirmaciones del navegador; los datos se pierden al recargar y todavía no hay persistencia en Supabase. No se ha ejecutado el build.
+- Nunca guardar claves, contraseñas, tokens ni archivos `.env` reales en GitHub.
+- Nunca exponer la clave `service_role` en React.
+- No confiar en IDs de usuario, restaurante, importes o roles enviados por el navegador sin validación.
+- NestJS debe verificar identidad, membresía activa y permiso en cada operación privada.
+- RLS debe actuar como defensa adicional, no como sustituto de autorización del backend.
+- No habilitar acceso público a datos de pedidos, clientes, direcciones, pagos o ganancias.
 
-### Backend
-- `backend/package.json`
-- `backend/tsconfig.json`
-- `backend/src/main.ts`
-- `backend/src/app.module.ts`
+## 7. Estado de conexión con Supabase
 
-Es una base mínima de NestJS. Los módulos de negocio, autenticación y conexión con Supabase todavía no están implementados.
+<**Supabase NO está conectado.**>
 
-### Base de datos y arquitectura
-- `database/README.md`
-- `docs/ARCHITECTURE.md`
+No crear el proyecto ni ejecutar la migración todavía. Primero se debe completar la revisión y ejecutar las pruebas de aislamiento en un entorno de pruebas. Cuando todo esté listo se le indicará al usuario expresamente: **«Ya es momento de conectar Supabase»**. La configuración se hará paso a paso desde el teléfono.
 
-Se creó una propuesta de esquema inicial y una migración SQL versionada para restaurantes, miembros, categorías y productos. Los archivos están en `database/migrations/0001_initial_multi_tenant.sql` y `database/documentation/INITIAL_DATA_MODEL.md`. El SQL todavía no se ha ejecutado ni validado en Supabase.
+## 8. Próximo paso exacto
 
-## 5. Entorno de desarrollo conocido
+Revisar en detalle la migración actual y preparar la validación de privilegios/policies con usuarios reales de prueba. Después ejecutar los casos del plan RLS y registrar resultados observados. No marcar pruebas como completadas antes de ejecutarlas.
 
-En una comprobación anterior se mostraron estas versiones:
+## 9. Regla de continuidad
 
-- Node.js: `v24.14.0`
-- npm: `11.9.0`
-- Git: `2.53.0.windows.1`
-
-Sistema de trabajo: Windows, PowerShell y Visual Studio Code.
-
-## 6. Próxima sesión: punto exacto de reanudación
-
-No volver a ejecutar a ciegas el generador de Vite: la carpeta `frontend/` ya existe y el asistente pudo haber creado archivos.
-
-1. Continuar desde GitHub: integrar los componentes UI compartidos en Dashboard y páginas de módulos; no solicitar conexión con la laptop mientras siga vigente la preferencia de trabajar desde el teléfono.\n2. Después, desarrollar el primer módulo funcional: productos y categorías.\n3. Cuando exista un entorno de ejecución disponible, instalar dependencias y ejecutar lint/build para verificar el frontend.\n\n### Nota histórica sobre la instalación local\n\nEl siguiente procedimiento corresponde al intento anterior en laptop y no es el paso inmediato mientras se trabaje solo desde el teléfono.\n\n1. Abrir la terminal integrada de Visual Studio Code.
-2. Confirmar ubicación con `pwd`; debe ser `C:\QuickOrder`.
-3. Inspeccionar el contenido de `frontend`:
-   ```powershell
-   Get-ChildItem frontend -Force
-   ```
-4. Comprobar si existen `frontend/package.json`, `frontend/index.html` y `frontend/src`.
-5. Si existe `frontend/package.json`, entrar en la carpeta y revisar scripts/dependencias:
-   ```powershell
-   Get-Content frontend/package.json
-   ```
-6. Instalar dependencias desde `frontend` con `npm install` y esperar a que finalice; no cancelar salvo que haya un error claro.
-7. Ejecutar `npm run dev` y comprobar el frontend en el navegador.
-8. Registrar resultado real y actualizar `TODO.md` y este documento.
-
-Si faltan archivos de Vite o el estado quedó inconsistente, diagnosticar antes de regenerar. No borrar la carpeta ni elegir opciones destructivas sin respaldo y confirmación.
-
-## 8. Seguridad y reglas de trabajo
-
-- Nunca guardar secretos, claves privadas, contraseñas ni archivos `.env` en Git.
-- Crear un `.env.example` con nombres de variables y valores ficticios/indicativos, nunca secretos reales.
-- No exponer claves Supabase de servicio en el frontend.
-- Las operaciones privadas de negocio pasan por NestJS.
-- El backend valida identidad, pertenencia al restaurante y permisos en cada operación.
-- Aplicar Row Level Security (RLS) en PostgreSQL como defensa adicional.
-- No confiar en importes, descuentos, permisos ni estados calculados por el navegador.
-- No declarar completada una tarea hasta comprobarla.
-
-## 9. Decisiones pendientes
-
-- Confirmar qué documentos fiscales/facturas se necesitan según el país de cada restaurante; recibos básicos y facturación fiscal no son equivalentes.
-- Normalizar la lista de monedas y medios de pago. Algunos nombres aportados requieren confirmación: `MXM`, `PDO`, `Guyana (DGY)` y `Posta`. IBAN es un identificador/dato bancario, no una pasarela de pago.
-- Definir los límites exactos de los módulos opcionales y su activación por restaurante.
-- Precisar reglas fiscales, redondeos, zonas horarias y conversión de monedas sin mezclar saldos de monedas diferentes.
-
-## 10. Regla de continuidad
-
-Al comenzar cada sesión, leer este documento y `TODO.md`. Al terminar:
-
-1. Registrar qué se hizo realmente.
-2. Anotar comandos importantes y resultados.
-3. Marcar tareas como completadas solo con evidencia.
-4. Actualizar el siguiente paso exacto.
-5. Actualizar la fecha de última modificación.
+Al terminar cada etapa:
+1. Actualizar este documento y `TODO.md`.
+2. Registrar los archivos y commits creados.
+3. Separar claramente lo diseñado de lo ejecutado y verificado.
+4. Indicar el siguiente paso concreto.
+5. Mantener el flujo de trabajo desde el teléfono y GitHub.
