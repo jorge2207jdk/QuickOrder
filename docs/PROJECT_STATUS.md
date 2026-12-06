@@ -18,7 +18,7 @@ El proyecto se construirá desde cero con frontend, backend y base de datos. El 
 | Modelo comercial | 100 % gratuito; sin suscripciones ni planes |
 | Arquitectura | Frontend + backend modular + base de datos |
 | Frontend | React + TypeScript + Vite |
-| CSS | Tailwind CSS |
+| CSS | CSS propio, con componentes y variables compartidas; Tailwind no está configurado |
 | Backend | NestJS + TypeScript, monolito modular |
 | Base de datos | Supabase PostgreSQL |
 | Autenticación | Supabase Auth |
@@ -96,7 +96,7 @@ Se añadieron archivos base para trabajar desde el repositorio, sin sincronizar 
 - `frontend/src/App.tsx`
 - `frontend/src/styles.css`
 
-Se sustituyó la pantalla de bienvenida por una primera estructura navegable: layout administrativo con barra lateral oscura, resumen con métricas ilustrativas, navegación para módulos previstos y vista conceptual de tienda en `/tienda-demo`. Se añadió `react-router-dom` como dependencia. Los módulos secundarios son marcadores de posición; no tienen lógica real ni datos conectados. Los estilos usan CSS propio; Tailwind todavía no está configurado. Se incluyeron reglas responsive y de preferencia de tema del sistema, pendientes de comprobación visual.
+Se sustituyó la pantalla de bienvenida por una primera estructura navegable: layout administrativo con barra lateral oscura, resumen con métricas ilustrativas, navegación para módulos previstos y vista conceptual de tienda en `/tienda-demo`. Se añadió `react-router-dom` como dependencia. Los módulos secundarios son marcadores de posición; no tienen lógica real ni datos conectados. Los estilos usan CSS propio; Tailwind todavía no está configurado. Se incluyeron reglas responsive y de preferencia de tema del sistema, pendientes de comprobación visual. Se añadieron componentes reutilizables `Button`, `Card`, `Badge`, `PageHeader` y `EmptyState` en `frontend/src/components/ui/`, junto con sus estilos. Todavía no se han integrado en todas las pantallas ni se ha ejecutado el build.
 
 ### Backend
 - `backend/package.json`
@@ -126,7 +126,7 @@ Sistema de trabajo: Windows, PowerShell y Visual Studio Code.
 
 No volver a ejecutar a ciegas el generador de Vite: la carpeta `frontend/` ya existe y el asistente pudo haber creado archivos.
 
-1. Abrir la terminal integrada de Visual Studio Code.
+1. Continuar desde GitHub: integrar los componentes UI compartidos en Dashboard y páginas de módulos; no solicitar conexión con la laptop mientras siga vigente la preferencia de trabajar desde el teléfono.\n2. Después, desarrollar el primer módulo funcional: productos y categorías.\n3. Cuando exista un entorno de ejecución disponible, instalar dependencias y ejecutar lint/build para verificar el frontend.\n\n### Nota histórica sobre la instalación local\n\nEl siguiente procedimiento corresponde al intento anterior en laptop y no es el paso inmediato mientras se trabaje solo desde el teléfono.\n\n1. Abrir la terminal integrada de Visual Studio Code.
 2. Confirmar ubicación con `pwd`; debe ser `C:\QuickOrder`.
 3. Inspeccionar el contenido de `frontend`:
    ```powershell
