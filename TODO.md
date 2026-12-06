@@ -44,7 +44,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
 - [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
 - [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; pendientes de ejecutar).
-- [ ] Ejecutar pruebas unitarias, build y lint del backend; corregir los errores encontrados.
+- [ ] Revisar el resultado real de GitHub Actions y corregir errores de pruebas/build. Lint queda pendiente de configurar con ESLint flat config.
 - [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
@@ -73,7 +73,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [ ] Pruebas completas de flujos de cliente y restaurante.
 - [ ] Pruebas de seguridad multi-tenant y autorización.
 - [ ] Pruebas responsive, accesibilidad y rendimiento.
-- [ ] Configurar CI en GitHub Actions.
+- [x] Crear workflow de GitHub Actions para instalar dependencias, ejecutar pruebas unitarias y compilar el backend (primera ejecución pendiente).
 - [ ] Preparar secretos y variables de entorno sin subirlos al repositorio.
 - [ ] Desplegar frontend/backend en Render.
 - [ ] Configurar Supabase y dominios de producción.
@@ -81,6 +81,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Revisar y probar la implementación inicial de autenticación NestJS (instalación/build/tests en un entorno disponible). Después crear el proyecto Supabase de pruebas, aplicar migraciones 0001/0002 y ejecutar auditoría/RLS.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Consultar el primer resultado de GitHub Actions (instalación, pruebas y build de NestJS), corregir los errores que aparezcan y volver a ejecutar. Después continuar la revisión SQL/RLS antes de conectar Supabase.** Los archivos de seguridad y casos de prueba ya están documentados. GitHub Actions quedó preparado para ejecutarlos, pero aún no se ha confirmado ningún resultado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
