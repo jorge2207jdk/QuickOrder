@@ -39,7 +39,7 @@ La migración ahora revoca los privilegios de tabla de `anon` y `authenticated` 
 | anon | categories, products | SELECT; RLS limita a catálogo activo de tiendas publicadas |
 | anon | restaurant_members | Ninguno |
 | authenticated | restaurants | SELECT; RLS limita a tiendas publicadas o propias |
-| authenticated | restaurant_members | SELECT; RLS limita a la membresía propia |
+| authenticated | restaurant_members | SELECT; RLS limita a membresía propia o equipo del restaurante si owner/admin/manager |
 | authenticated | categories, products | SELECT, INSERT, UPDATE, DELETE; RLS limita las filas y operaciones |
 | authenticated | creación de restaurants/memberships | Ninguno desde cliente |
 
