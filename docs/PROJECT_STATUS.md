@@ -1,8 +1,8 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** frontend inicial, diseño de seguridad multi-tenant e implementación inicial de autenticación NestJS  
-**Estado de verificación:** los archivos están registrados en GitHub. Se configuró CI para backend, pero la ejecución aún no se ha validado. No se ha ejecutado instalación/build del frontend ni se ha ejecutado la migración SQL en Supabase. Las pruebas RLS están diseñadas, no ejecutadas.
+**Fase:** frontend inicial, CI de backend aprobado y revisión estática de seguridad SQL/RLS  
+**Estado de verificación:** GitHub Actions aprobó instalación de dependencias, 5/5 pruebas unitarias y compilación NestJS. La revisión estática de las migraciones 0001/0002 se completó parcialmente y la RPC de alta recibió validaciones adicionales. No se ha ejecutado SQL en Supabase; las pruebas RLS siguen pendientes.
 
 ## 1. Objetivo y decisiones principales
 
@@ -37,7 +37,7 @@ El catálogo usa estado local temporal. Los datos se pierden al recargar; no exi
 
 ## 3. Backend registrado
 
-Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. La primera ejecución todavía debe revisarse; no se afirma que las pruebas o el build hayan pasado. No hay proyecto Supabase conectado.
+Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. GitHub Actions confirmó que la instalación, las cinco pruebas unitarias y `nest build` finalizaron correctamente el 6 de diciembre de 2026. No hay proyecto Supabase conectado.
 
 ## 4. Modelo de datos inicial
 
@@ -55,7 +55,7 @@ La FK compuesta de productos y categorías impide referenciar una categoría que
 
 La migración contiene funciones helper de membresía/rol, policies RLS, privilegios explícitos mínimos para `anon` y `authenticated`, y triggers que impiden cambiar el `restaurant_id` de categorías/productos después de crearlos. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
 
-**Las migraciones 0001 y 0002 no se han ejecutado ni probado. No existe todavía un proyecto Supabase conectado.** La migración 0001 tuvo un problema de delimitadores en una función PL/pgSQL; se corrigió en GitHub, pero aún requiere validación sintáctica en PostgreSQL.
+**Las migraciones 0001 y 0002 no se han ejecutado ni probado. No existe todavía un proyecto Supabase conectado.** La migración 0001 tuvo un problema de delimitadores en una función PL/pgSQL; se corrigió en GitHub, pero aún requiere validación sintáctica en PostgreSQL. La migración 0002 valida nombre, slug, zona horaria existente y longitud de descripción antes de crear restaurante y owner; tampoco se ha ejecutado.
 
 ## 5. Revisión de seguridad añadida
 
@@ -77,7 +77,7 @@ Puntos importantes pendientes:
 3. Probar que un usuario no puede leer ni modificar filas de otro restaurante.
 4. Probar que employee no modifica catálogo y manager sí.
 5. Probar que ni siquiera un usuario manager de dos restaurantes puede transferir una fila cambiando su `restaurant_id`.
-6. Revisar la primera ejecución de GitHub Actions (instalación, pruebas unitarias y build) y corregir los errores reales que aparezcan. El workflow no ejecuta lint porque aún no existe configuración ESLint en el backend.
+6. GitHub Actions aprobó instalación, cinco pruebas unitarias y build de NestJS. El workflow no ejecuta lint porque aún no existe configuración ESLint en el backend.
 7. Configurar Supabase en entorno de pruebas y comprobar `GET /api/auth/me` con tokens válidos e inválidos.
 8. Ejecutar y probar la RPC de alta atómica de restaurante + owner.
 9. Diseñar policies de Storage antes de habilitar imágenes.
