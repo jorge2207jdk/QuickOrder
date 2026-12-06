@@ -16,7 +16,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Crear componentes UI reutilizables.
 - [x] Crear catálogo temporal con búsqueda, filtros y operaciones de productos/categorías.
 - [ ] Revisar accesibilidad, responsive y temas claro/oscuro.
-- [ ] Ejecutar instalación, lint y build en un entorno disponible.
+- [ ] Ejecutar instalación, lint y build del frontend en un entorno disponible.
 - [ ] Conectar catálogo con API y persistencia real.
 
 ## C. Backend
@@ -45,7 +45,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
 - [x] Añadir pruebas unitarias del AuthGuard (5 escenarios; aprobadas por GitHub Actions).
 - [x] Configurar GitHub Actions para instalar dependencias, ejecutar pruebas y compilar backend.\n- [x] Verificar GitHub Actions: instalación correcta, 5/5 pruebas aprobadas y `nest build` correcto. Lint queda pendiente de configurar con ESLint flat config.
-- [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
+- [ ] Investigar las 21 vulnerabilidades moderadas notificadas por npm durante la instalación; distinguir dependencias de producción y desarrollo y corregir las vulnerables sin romper build/tests.\n- [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
 - [ ] Crear proyecto Supabase y aplicar migraciones solo después de aprobar seguridad.
