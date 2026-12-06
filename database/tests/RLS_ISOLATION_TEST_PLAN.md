@@ -52,16 +52,26 @@ Crear en cada restaurante una categoría y dos productos: uno activo y otro inac
 - Intentar duplicar el nombre de una categoría en el mismo restaurante: debe rechazarse.
 - Repetir el mismo nombre en restaurantes distintos: debe permitirse.
 
-## 5. Prueba de alta de restaurante
+## 5. Prueba de autenticación y alta de restaurante
 
-A través del endpoint de NestJS (cuando exista):
+### Comprobación de identidad en NestJS
+
+- Llamar a `GET /api/auth/me` sin Authorization: debe responder 401.
+- Enviar un token inválido o expirado: debe responder 401.
+- Enviar un token válido del Usuario A: debe devolver solo el ID y email del Usuario A.
+- Repetir en paralelo con Usuario B y comprobar que cada petición mantiene su propia identidad.
+
+### Alta de restaurante
+
+A través de la RPC `create_restaurant_with_owner` desde un cliente Supabase vinculado al JWT del usuario (invocada por NestJS cuando esté implementado):
 
 1. Usuario autenticado solicita crear restaurante.
-2. Backend valida JWT y datos.
-3. Backend crea restaurante y owner membership en una única transacción.
-4. Forzar un error al crear la membresía y confirmar que tampoco queda creado el restaurante.
-5. Usuario no autenticado intenta el endpoint: debe recibir 401.
-6. Usuario autenticado intenta asignar el rol owner a otro usuario o crear membresías arbitrarias: debe rechazarse.
+2. NestJS valida el JWT y los datos.
+3. NestJS llama a la RPC `create_restaurant_with_owner` usando el JWT del usuario, no service_role.
+4. La RPC crea restaurante y owner membership en una única transacción.
+5. Forzar un error al crear la membresía y confirmar que tampoco queda creado el restaurante.
+6. Usuario no autenticado intenta la RPC: debe ser rechazado.
+7. Usuario autenticado intenta asignar el rol owner a otro usuario o crear membresías arbitrarias: debe rechazarse.
 
 No se debe probar esta operación usando llamadas desde React con service role.
 
