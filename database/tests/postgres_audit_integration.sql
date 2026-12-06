@@ -72,28 +72,31 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 select public.audit_test_assert(
   (select count(*) > 0 from public.audit_logs
-   where restaurant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+   where restaurant_id = (select id from public.restaurants where slug = 'restaurante-a')),
   'Owner A debe consultar eventos de su restaurante'
 );
 select public.audit_test_assert(
   (select count(*) = 0 from public.audit_logs
-   where restaurant_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+   where restaurant_id = (select id from public.restaurants where slug = 'restaurante-c')),
   'Owner A no debe consultar eventos de C'
 );
 select public.audit_test_assert(
   (select count(*) > 0
    from public.audit_logs
-   where restaurant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+   where restaurant_id = (select id from public.restaurants where slug = 'restaurante-a')
      and actor_user_id = '11111111-1111-4111-8111-111111111111'
      and entity_type = 'restaurant'
      and action = 'INSERT'),
   'La creación del restaurante debe guardar el actor autenticado'
 );
 select public.audit_test_expect_sqlstate(
-  $sql$insert into public.audit_logs
-       (restaurant_id, action, entity_type, entity_id)
-       values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'INSERT', 'product',
-               'aaaaaaaa-0000-4000-8000-000000000099')$sql$,
+  format(
+    'insert into public.audit_logs (restaurant_id, action, entity_type, entity_id) values (%L::uuid, %L, %L, %L::uuid)',
+    (select id from public.restaurants where slug = 'restaurante-a'),
+    'INSERT',
+    'product',
+    'aaaaaaaa-0000-4000-8000-000000000099'
+  ),
   '42501'
 );
 reset role;
@@ -103,12 +106,12 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', false);
 select public.audit_test_assert(
   (select count(*) = 0 from public.audit_logs
-   where restaurant_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+   where restaurant_id = (select id from public.restaurants where slug = 'restaurante-a')),
   'Employee no debe consultar auditoría'
 );
 select public.audit_test_assert(
   (select count(*) = 0 from public.audit_logs
-   where restaurant_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
+   where restaurant_id = (select id from public.restaurants where slug = 'restaurante-c')),
   'Employee/manager no debe consultar auditoría sin rol owner/admin'
 );
 reset role;
