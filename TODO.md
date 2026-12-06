@@ -22,7 +22,7 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 ## C. Backend
 - [x] Registrar estructura mínima inicial de NestJS en GitHub.
 - [ ] Completar módulos y configuración de NestJS.
-- [ ] Implementar autenticación y validación de JWT.
+- [x] Crear guard inicial de autenticación que valida JWT con Supabase Auth (pendiente de instalación, build y pruebas).
 - [ ] Implementar autorización por restaurante, rol y permiso.
 - [x] Diseñar RPC para alta transaccional de restaurante + owner (migración 0002 propuesta; pendiente de ejecutar y probar).
 - [ ] Crear pruebas unitarias y de integración.
@@ -41,9 +41,9 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 - [x] Crear migración 0002 con RPC de alta atómica de restaurante + owner (no ejecutada).
 - [x] Documentar flujo JWT de usuario y acceso a Supabase desde NestJS.
 - [ ] Ejecutar pruebas RLS positivas y negativas con usuarios/roles reales.
-- [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS (documentado; pendiente de implementar y probar).
-- [ ] Implementar guard NestJS para validar JWT con Supabase Auth.
-- [ ] Implementar cliente Supabase por petición que reenvíe el JWT del usuario; nunca compartir tokens entre usuarios.
+- [x] Decidir el diseño de acceso normal: JWT del usuario reenviado por NestJS y RLS.
+- [x] Registrar cliente Supabase por petición que reenvía el JWT del usuario (pendiente de build y pruebas).
+- [ ] Probar guard JWT y cliente Supabase por petición en entorno configurado; verificar aislamiento entre peticiones concurrentes.
 - [ ] Diseñar y probar políticas de Supabase Storage.
 - [ ] Definir auditoría, retención y ciclo de vida de eliminación.
 - [ ] Crear proyecto Supabase y aplicar migraciones solo después de aprobar seguridad.
@@ -79,6 +79,6 @@ Leyenda: [ ] pendiente · [x] realizado y registrado · [~] en curso
 
 ## Siguiente acción inmediata
 
-**Completar la revisión de las migraciones 0001/0002 y preparar la implementación del guard JWT y cliente Supabase por petición en NestJS. Luego crear el proyecto Supabase de pruebas, aplicar migraciones y ejecutar auditoría/RLS.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
+**Revisar y probar la implementación inicial de autenticación NestJS (instalación/build/tests en un entorno disponible). Después crear el proyecto Supabase de pruebas, aplicar migraciones 0001/0002 y ejecutar auditoría/RLS.** Los archivos de seguridad y casos de prueba ya están documentados, pero no se han ejecutado. Supabase todavía no está conectado. Avisar expresamente al usuario cuando el diseño y las pruebas estén listos: **«Ya es momento de conectar Supabase»**.
 
 No pedir conexión con laptop ni comandos locales mientras el usuario mantenga su preferencia de trabajar desde el teléfono y GitHub. No guardar claves ni secretos en GitHub. No declarar pruebas, instalación o compilación como completadas sin evidencia.
