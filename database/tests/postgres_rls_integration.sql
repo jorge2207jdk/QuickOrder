@@ -234,8 +234,22 @@ update public.restaurant_members
 set is_active = false
 where restaurant_id = :'restaurant_a_id'::uuid
   and user_id = '33333333-3333-4333-8333-333333333333';
+select public.test_assert(
+  (select is_published = false from public.restaurants where id = :'restaurant_a_id'::uuid),
+  'El restaurante A debe estar despublicado durante la prueba de revocación'
+);
+select public.test_assert(
+  (select is_active = false from public.restaurant_members
+   where restaurant_id = :'restaurant_a_id'::uuid
+     and user_id = '33333333-3333-4333-8333-333333333333'),
+  'La membresía de employee A debe estar desactivada en la base'
+);
 set role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', false);
+select public.test_assert(
+  public.is_restaurant_member(:'restaurant_a_id'::uuid) = false,
+  'La función de membresía debe revocar acceso para employee inactivo'
+);
 select public.test_assert(
   (select count(*) = 0 from public.categories
    where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
