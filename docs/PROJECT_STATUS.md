@@ -1,8 +1,8 @@
 # Estado del proyecto QuickOrder
 
 **Última actualización:** 2026-12-06  
-**Fase:** frontend inicial, CI de backend aprobado y pruebas SQL/RLS en PostgreSQL CI preparadas  
-**Estado de verificación:** GitHub Actions aprobó instalación de dependencias, 5/5 pruebas unitarias y compilación NestJS. La revisión estática de las migraciones 0001/0002 se completó parcialmente y la RPC de alta recibió validaciones adicionales. Se añadió un segundo job de CI con PostgreSQL 16 para aplicar las migraciones y probar aislamiento, roles, publicación, restricciones y la RPC usando una simulación mínima de Supabase Auth. La nueva ejecución todavía está pendiente de revisar. No se ha ejecutado SQL en Supabase; las pruebas RLS reales siguen pendientes.
+**Fase:** frontend inicial, CI de backend y pruebas SQL/RLS en PostgreSQL CI aprobadas  
+**Estado de verificación:** GitHub Actions aprobó instalación de dependencias, 5/5 pruebas unitarias y compilación NestJS. La revisión estática de las migraciones 0001/0002 se completó parcialmente y la RPC de alta recibió validaciones adicionales. GitHub Actions aprobó un segundo job con PostgreSQL 16 que aplicó las migraciones y probó aislamiento, roles, publicación, restricciones y RPC usando una simulación mínima de Supabase Auth. Se reforzaron las pruebas para verificar propietario de confianza, `search_path` vacío y privilegios EXECUTE de funciones SECURITY DEFINER. No se ha ejecutado SQL en Supabase; las pruebas RLS reales siguen pendientes.
 
 ## 1. Objetivo y decisiones principales
 
@@ -37,7 +37,7 @@ El catálogo usa estado local temporal. Los datos se pierden al recargar; no exi
 
 ## 3. Backend registrado
 
-Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. GitHub Actions confirmó que la instalación, las cinco pruebas unitarias y `nest build` finalizaron correctamente el 6 de diciembre de 2026. Se amplió el workflow para incluir pruebas PostgreSQL; su resultado está pendiente. No hay proyecto Supabase conectado.
+Existe una estructura inicial de NestJS. Se añadieron `SupabaseService`, `AuthGuard`, `AuthController` (`GET /api/auth/me`), módulos y dependencia `@supabase/supabase-js`, además de `backend/.env.example`. El guard valida el token con Supabase Auth y el servicio puede crear un cliente Supabase por petición con el JWT del usuario. Se añadieron cinco pruebas unitarias para `AuthGuard`. Se creó `.github/workflows/backend-ci.yml` para instalar dependencias, ejecutar esas pruebas y compilar el backend mediante GitHub Actions, sin necesitar una laptop. También se añadieron `backend/nest-cli.json` y `backend/tsconfig.build.json`, que faltaban en la configuración del proyecto. GitHub Actions confirmó que la instalación, las cinco pruebas unitarias y `nest build` finalizaron correctamente el 6 de diciembre de 2026. El job PostgreSQL 16 también aprobó la aplicación de migraciones y las pruebas SQL/RLS. No hay proyecto Supabase conectado.
 
 ## 4. Modelo de datos inicial
 
@@ -55,7 +55,7 @@ La FK compuesta de productos y categorías impide referenciar una categoría que
 
 La migración contiene funciones helper de membresía/rol, policies RLS, privilegios explícitos mínimos para `anon` y `authenticated`, y triggers que impiden cambiar el `restaurant_id` de categorías/productos después de crearlos. Los privilegios SQL y RLS son controles distintos; los grants permiten las operaciones previstas y RLS limita las filas/acciones.
 
-**Las migraciones 0001 y 0002 no se han ejecutado ni probado. No existe todavía un proyecto Supabase conectado.** La migración 0001 tuvo un problema de delimitadores en una función PL/pgSQL; se corrigió en GitHub, pero aún requiere validación sintáctica en PostgreSQL. La migración 0002 valida nombre, slug, zona horaria existente y longitud de descripción antes de crear restaurante y owner; tampoco se ha ejecutado.
+**Las migraciones 0001 y 0002 se ejecutaron correctamente en PostgreSQL 16 dentro de GitHub Actions y las pruebas de integración SQL/RLS aprobaron en ese entorno. Esto no equivale a ejecutarlas en Supabase: no existe todavía un proyecto Supabase conectado y las pruebas con Auth real siguen pendientes. La migración 0002 valida nombre, slug, zona horaria y descripción antes de crear restaurante y owner.
 
 ## 5. Revisión de seguridad añadida
 
@@ -100,7 +100,7 @@ No crear el proyecto ni ejecutar la migración todavía. Primero se debe complet
 
 ## 8. Próximo paso exacto
 
-Revisar el resultado de GitHub Actions para instalación, cinco pruebas unitarias y build del backend. Corregir cualquier error y repetir la ejecución. Después completar la revisión SQL/RLS antes de conectar Supabase. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
+Completar la revisión de Storage, acceso administrativo a membresías, auditoría/ciclo de vida y pruebas de autenticación real antes de conectar Supabase. No marcar pruebas como completadas antes de ejecutarlas. Todavía no avisar que es momento de conectar Supabase hasta que la revisión y las pruebas de seguridad estén aprobadas.
 
 ## 9. Regla de continuidad
 
