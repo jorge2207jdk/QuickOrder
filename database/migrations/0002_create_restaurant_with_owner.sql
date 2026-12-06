@@ -17,12 +17,46 @@ as $function$
 declare
   caller_id uuid;
   created_restaurant_id uuid;
+  normalized_name text;
+  normalized_slug text;
+  normalized_timezone text;
+  normalized_description text;
 begin
   caller_id := (select auth.uid());
 
   if caller_id is null then
     raise exception 'Authentication is required'
       using errcode = '28000';
+  end if;
+
+  normalized_name := trim(coalesce(p_name, ''));
+  normalized_slug := lower(trim(coalesce(p_slug, '')));
+  normalized_timezone := coalesce(nullif(trim(p_timezone), ''), 'UTC');
+  normalized_description := nullif(trim(coalesce(p_description, '')), '');
+
+  if length(normalized_name) not between 2 and 120 then
+    raise exception 'Restaurant name must contain between 2 and 120 characters'
+      using errcode = '22023';
+  end if;
+
+  if normalized_slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$' then
+    raise exception 'Restaurant slug has an invalid format'
+      using errcode = '22023';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_catalog.pg_timezone_names tz
+    where tz.name = normalized_timezone
+  ) then
+    raise exception 'Unknown time zone'
+      using errcode = '22023';
+  end if;
+
+  if normalized_description is not null
+     and length(normalized_description) > 2000 then
+    raise exception 'Restaurant description cannot exceed 2000 characters'
+      using errcode = '22023';
   end if;
 
   insert into public.restaurants (
@@ -33,10 +67,10 @@ begin
     created_by
   )
   values (
-    trim(p_name),
-    lower(trim(p_slug)),
-    coalesce(nullif(trim(p_timezone), ''), 'UTC'),
-    nullif(trim(p_description), ''),
+    normalized_name,
+    normalized_slug,
+    normalized_timezone,
+    normalized_description,
     caller_id
   )
   returning id into created_restaurant_id;
