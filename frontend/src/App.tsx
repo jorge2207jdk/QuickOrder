@@ -1,24 +1,20 @@
-function App() {
+import { Navigate, Route, Routes } from "react-router-dom";
+import AdminLayout from "./layouts/AdminLayout";
+import DashboardPage from "./pages/DashboardPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+
+export default function App() {
   return (
-    <main className="welcome">
-      <section className="welcome__card">
-        <span className="welcome__eyebrow">PLATAFORMA PARA RESTAURANTES</span>
-        <div className="welcome__brand">
-          <span className="welcome__logo" aria-hidden="true">Q</span>
-          <h1>QuickOrder</h1>
-        </div>
-        <h2>Tu restaurante, mejor organizado.</h2>
-        <p>
-          Estamos preparando una plataforma sencilla para administrar tu
-          negocio y recibir pedidos en línea.
-        </p>
-        <span className="welcome__status">
-          <span className="welcome__dot" />
-          Proyecto en construcción
-        </span>
-      </section>
-    </main>
+    <Routes>
+      <Route element={<AdminLayout />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/pedidos" element={<PlaceholderPage />} />
+        <Route path="/productos" element={<PlaceholderPage />} />
+        <Route path="/inventario" element={<PlaceholderPage />} />
+        <Route path="/clientes" element={<PlaceholderPage />} />
+        <Route path="/analitica" element={<PlaceholderPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
