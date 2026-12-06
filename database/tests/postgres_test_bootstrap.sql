@@ -46,3 +46,16 @@ alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated;
 grant select on storage.objects to authenticated;
 grant insert, update, delete on storage.objects to authenticated;
+
+-- Fixture de CI: simula un bucket previamente creado por el Storage API/Dashboard.
+-- En el proyecto real este registro no se insertará mediante migración SQL.
+insert into storage.buckets (
+  id, name, public, file_size_limit, allowed_mime_types
+)
+values (
+  'restaurant-public',
+  'restaurant-public',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']::text[]
+);
