@@ -1,6 +1,6 @@
 # Revisión de seguridad y autorización — QuickOrder
 
-**Estado:** migraciones 0001–0005 y pruebas de integración aprobadas en PostgreSQL 16 CI; validación con Supabase real pendiente.  
+**Estado:** migraciones 0001–0006 y pruebas de integración aprobadas en PostgreSQL 16 CI; listo para validación con Supabase real.  
 **Alcance:** restaurantes, miembros, categorías, productos, Storage público de imágenes y auditoría.
 
 ## 1. Objetivo de seguridad
@@ -39,7 +39,7 @@ La migración ahora revoca los privilegios de tabla de `anon` y `authenticated` 
 | anon | restaurant_members | Ninguno |
 | authenticated | restaurants | SELECT; RLS limita a tiendas publicadas o propias |
 | authenticated | restaurant_members | SELECT; RLS limita a membresía propia o equipo del restaurante si owner/admin/manager |
-| authenticated | categories, products | SELECT, INSERT, UPDATE, DELETE; RLS limita las filas y operaciones |
+| authenticated | categories, products | SELECT e INSERT/UPDATE solo en columnas autorizadas, DELETE; RLS limita filas y operaciones |
 | authenticated | creación de restaurants/memberships | Ninguno desde cliente |
 
 Las policies de categorías/productos consultan `restaurants`; por eso anon y authenticated necesitan SELECT sobre `restaurants.id` y `restaurants.is_published` para evaluar el estado publicado. La migración 0006 usa grants por columna: expone solo campos necesarios del catálogo y perfil de tienda, no `restaurants.created_by`, `products.sku` ni timestamps. También limita INSERT/UPDATE de catálogo para que el cliente no pueda asignar IDs, tenant ni timestamps. Los tests CI verifican estos rechazos.
@@ -61,7 +61,7 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 
 ## 5. Hallazgos y decisiones pendientes
 
-1. **Privilegios explícitos:** los REVOKE/GRANT y las policies RLS de las cinco migraciones se aplicaron y probaron en PostgreSQL 16 CI. Falta comprobar los privilegios efectivos en Supabase real.
+1. **Privilegios explícitos:** los REVOKE/GRANT y las policies RLS de las seis migraciones se aplicaron y probaron en PostgreSQL 16 CI. Falta comprobar los privilegios efectivos en Supabase real.
 2. **Alta transaccional:** la RPC `create_restaurant_with_owner` crea restaurante y membresía owner en una sola transacción usando `auth.uid()`. Se reforzó la validación de nombre (2–120 caracteres), slug, zona horaria existente y descripción (máximo 2000 caracteres). La unicidad del slug la impone la tabla. Se aplicó y probó en PostgreSQL CI; falta probar sesiones Auth reales y el rollback en Supabase de pruebas.
 3. **Membresías:** la migración 0003 añade una policy de lectura para owner/admin/manager activos, limitada a su propio restaurante. La policy de lectura de la propia fila permanece para todos los usuarios autenticados. CI PostgreSQL comprobó owner y manager dentro de su tenant y denegó el acceso cruzado; Supabase Auth real sigue pendiente.
 4. **Roles:** los roles iniciales están codificados en un CHECK y en las policies. Los permisos configurables se diseñarán después, sin aceptar roles enviados por el cliente como prueba de autorización.
@@ -84,6 +84,6 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 - Crear el bucket desde Supabase Storage Dashboard/API con los límites previstos antes de aplicar la migración 0004.
 - Probar la subida/lectura/eliminación desde el servicio Storage real con sesiones Auth.
 
-**Estado de CI (6 de diciembre de 2026):** GitHub Actions aprobó la instalación, 5/5 pruebas de `AuthGuard` y `nest build`. PostgreSQL 16 CI aplicó migraciones 0001–0006 y aprobó pruebas de aislamiento RLS, equipo, Storage, auditoría y grants por columna. Los logs contienen `PostgreSQL SQL/RLS integration checks passed`, `PostgreSQL Storage policy integration checks passed` y `PostgreSQL audit log integration checks passed`. Ejecución: [47645933589](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47645933589). La simulación mínima de Auth/Storage no sustituye las pruebas con los servicios reales de Supabase.
+**Estado de CI (6 de diciembre de 2026):** GitHub Actions aprobó instalación, ESLint, TypeScript typecheck, 5/5 pruebas Vitest, build NestJS y `npm audit --audit-level=low` con 0 vulnerabilidades. PostgreSQL 16 CI aplicó migraciones 0001–0006 y aprobó pruebas de aislamiento RLS, membresías inactivas, permisos de equipo, Storage, auditoría y grants por columna. Los logs contienen `PostgreSQL SQL/RLS integration checks passed`, `PostgreSQL Storage policy integration checks passed` y `PostgreSQL audit log integration checks passed`. Ejecución: [47646741041](https://github.com/jorge2207jdk/QuickOrder/actions/runs/47646741041). La simulación mínima de Auth/Storage no sustituye las pruebas con los servicios reales de Supabase.
 
-**Supabase todavía no está conectado.** Antes de conectar el frontend se debe crear el bucket desde Storage Dashboard/API, aplicar las migraciones 0001–0006 en orden y probar las políticas y Auth con usuarios reales en un proyecto de pruebas. La migración 0004 solo instala policies y comprueba la configuración del bucket; no modifica las tablas internas de Storage. La migración 0005 mantiene auditoría append-only y no activa purga automática.
+**El preflight está aprobado y ya se puede conectar un proyecto Supabase de pruebas.** Crear primero el bucket desde Storage Dashboard/API, aplicar las migraciones 0001–0006 en orden y probar las policies y Auth con usuarios reales antes de conectar el frontend. La migración 0004 solo comprueba la configuración del bucket e instala policies; no modifica las tablas internas de Storage. La migración 0005 mantiene auditoría append-only y no activa purga automática.
