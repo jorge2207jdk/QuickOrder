@@ -1,7 +1,7 @@
 import { Controller, Get, Req, UseGuards } from "@nestjs/common";
-import { Request } from "express";
-import { AuthGuard } from "./auth.guard";
-import { AuthenticatedUser } from "./auth.types";
+import type { Request } from "express";
+import { AuthGuard } from "./auth.guard.js";
+import type { AuthenticatedUser } from "./auth.types.js";
 
 type AuthenticatedRequest = Request & {
   user: AuthenticatedUser;
