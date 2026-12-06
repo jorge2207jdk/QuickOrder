@@ -67,7 +67,7 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 3. **Membresías:** la policy actual permite a cada usuario leer solo su propia fila de membresía. La lectura del equipo por Owner/Admin/Manager deberá añadirse con una policy específica cuando se diseñe esa pantalla.
 4. **Roles:** los roles iniciales están codificados en un CHECK y en las policies. Los permisos configurables se diseñarán después, sin aceptar roles enviados por el cliente como prueba de autorización.
 5. **Storage:** todavía no hay buckets ni policies. Antes de subir logos/fotos se debe definir una ruta con el ID del restaurante, validar el acceso y evitar que un usuario escriba/borre archivos de otro restaurante. Las imágenes públicas de tiendas publicadas requieren una estrategia de lectura pública separada.
-6. **Actualización de filas:** las policies de UPDATE comprueban el rol sobre la fila anterior y la nueva. Debe probarse que no se puede mover una fila a un restaurante ajeno ni cambiar su propietario lógico.
+6. **Tenant inmutable:** se añadieron triggers `categories_restaurant_id_immutable` y `products_restaurant_id_immutable` para impedir cambiar `restaurant_id` después de crear una fila, incluso cuando una persona tenga membresía en ambos restaurantes. Debe probarse en el entorno de pruebas.
 7. **Borrado:** las FK actuales permiten eliminar un restaurante y sus miembros/categorías/productos en cascada. El borrado de restaurantes no está concedido al cliente; falta definir retención, cierre y eliminación administrativa.
 8. **Auditoría:** no existe todavía registro de auditoría para cambios de roles, precios, publicación o datos sensibles.
 9. **Datos sensibles:** clientes, direcciones, pedidos, pagos y ganancias no forman parte de esta migración. Deben tener políticas propias; nunca heredar automáticamente reglas de catálogo público.
@@ -75,8 +75,8 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 
 ## 6. Condiciones para aprobar esta etapa
 
-- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated.
-- Ejecutar pruebas negativas y positivas con dos restaurantes y varios usuarios.
+- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated. El archivo `database/tests/rls_security_audit.sql` contiene consultas de solo lectura para revisar grants, policies, RLS, funciones, triggers y FK.
+- Ejecutar pruebas negativas y positivas con dos restaurantes y varios usuarios, incluyendo el intento de cambiar `restaurant_id`.
 - Confirmar que un usuario inactivo pierde acceso inmediatamente.
 - Confirmar que employee no puede mutar catálogo y manager sí.
 - Confirmar que un usuario anónimo solo ve catálogos activos de tiendas publicadas.
