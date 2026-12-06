@@ -84,7 +84,7 @@ Puntos importantes pendientes:
 
 ## 7. Estado de conexión con Supabase
 
-<**Supabase NO está conectado.**>
+**Supabase NO está conectado.**
 
 No crear el proyecto ni ejecutar la migración todavía. Primero se debe completar la revisión y ejecutar las pruebas de aislamiento en un entorno de pruebas. Cuando todo esté listo se le indicará al usuario expresamente: **«Ya es momento de conectar Supabase»**. La configuración se hará paso a paso desde el teléfono.
 
