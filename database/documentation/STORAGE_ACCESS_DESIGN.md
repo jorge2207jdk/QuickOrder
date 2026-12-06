@@ -1,6 +1,6 @@
 # Diseño de acceso a Supabase Storage — QuickOrder
 
-**Estado:** migración 0004 y pruebas automatizadas creadas; ejecución aprobada en PostgreSQL CI pendiente de confirmar. No se ha aplicado en Supabase.
+**Estado:** migración 0004 y pruebas automatizadas creadas; CI de Storage/auditoría en proceso de validación. No se ha aplicado en Supabase.
 **Objetivo:** permitir que cada restaurante gestione imágenes públicas de su tienda sin poder escribir, sustituir ni borrar archivos de otro restaurante.
 
 ## 1. Clasificación de archivos
@@ -19,8 +19,9 @@ Nombre previsto: `restaurant-public`.
 - Visibilidad pública de lectura: sí, porque son imágenes de la tienda pública.
 - Escritura, sustitución y borrado: solo usuarios autenticados con membresía activa y rol `owner`, `admin` o `manager` en el restaurante indicado en la ruta.
 - Empleados: no pueden subir, reemplazar ni borrar imágenes en esta primera fase.
-- Límite inicial propuesto: 5 MiB por archivo.
+- Límite configurado para el bucket: 5 MiB por archivo.
 - MIME permitidos: `image/jpeg`, `image/png`, `image/webp`.
+- El bucket debe crearse desde Supabase Storage Dashboard o Storage API. No insertar ni modificar filas de `storage.buckets`/`storage.objects` mediante SQL; Supabase administra esos registros.
 - SVG excluido inicialmente para reducir riesgos de contenido activo.
 
 La lectura pública de un bucket público no debe confundirse con acceso privado controlado por RLS: cualquier persona que conozca la URL de una imagen pública podrá verla. Nunca subir datos sensibles aquí.
@@ -68,11 +69,12 @@ La migración `database/migrations/0004_restaurant_public_storage.sql` configura
 
 ## 6. Plan de implementación
 
-- [x] Crear migración `0004_restaurant_public_storage.sql` para el bucket y las policies de `storage.objects`.
+- [x] Crear migración `0004_restaurant_public_storage.sql` para las policies de `storage.objects`, con precondición que verifica el bucket previamente creado/configurado.
+- [x] Evitar la modificación SQL de `storage.buckets` y `storage.objects`; el bucket se crea desde Dashboard/API.
 - [x] Añadir un entorno PostgreSQL CI con una simulación mínima de `storage.buckets` y `storage.objects`; no reproduce el servicio Storage ni sustituye Supabase.
 - [x] Añadir casos automatizados de aislamiento de rutas, escritura, reemplazo, borrado, employee, manager y usuario anónimo.
 - [ ] Confirmar la ejecución aprobada de la nueva CI y revisar sus logs.
-- [ ] Aplicar y probar el bucket en un proyecto Supabase de pruebas antes de conectar el frontend.
+- [ ] Crear el bucket `restaurant-public` desde Dashboard/API de Supabase con configuración exacta y validar las políticas en un proyecto de pruebas.
 - Aplicar la migración y probar con usuarios reales en un proyecto Supabase de pruebas antes de conectar el frontend.
 - Mantener las credenciales privilegiadas fuera de React y del repositorio.
 
