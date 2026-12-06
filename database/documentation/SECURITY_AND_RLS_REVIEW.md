@@ -1,6 +1,6 @@
 # Revisión de seguridad y autorización — QuickOrder
 
-**Estado:** revisión de diseño; pendiente de validación en un proyecto Supabase de pruebas.  
+**Estado:** migraciones aplicadas y pruebas de integración PostgreSQL CI aprobadas; validación en Supabase real pendiente.  
 **Alcance:** migración inicial de restaurantes, miembros, categorías y productos.  
 **No ejecutar en producción:** este documento no certifica que la migración haya sido ejecutada ni que RLS esté probada.
 
@@ -75,7 +75,7 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 
 ## 6. Condiciones para aprobar esta etapa
 
-- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated. El archivo `database/tests/rls_security_audit.sql` contiene consultas de solo lectura para revisar grants, policies, RLS, funciones, privilegios EXECUTE efectivos, triggers y FK.
+- Revisar el SQL completo y confirmar privilegios efectivos de anon/authenticated. El archivo `database/tests/rls_security_audit.sql` contiene consultas de solo lectura para revisar grants, policies, RLS, propietario/ACL de funciones, privilegios EXECUTE efectivos, triggers y FK. CI comprueba además que las funciones SECURITY DEFINER esperadas tengan propietario de confianza, `search_path` vacío y EXECUTE limitado a authenticated.
 - Ejecutar pruebas negativas y positivas con dos restaurantes y varios usuarios, incluyendo el intento de cambiar `restaurant_id`.
 - Confirmar que un usuario inactivo pierde acceso inmediatamente.
 - Confirmar que employee no puede mutar catálogo y manager sí.
@@ -84,4 +84,4 @@ La tabla describe el alcance actual de esta primera migración. La gestión de m
 - Definir el modelo de acceso de NestJS (JWT de usuario o service role protegido).
 - Diseñar y probar policies de Storage antes de habilitar carga de imágenes.
 
-**Estado de CI:** GitHub Actions ejecutó instalación de dependencias, las cinco pruebas de `AuthGuard` y `nest build`; los tres pasos finalizaron correctamente el 6 de diciembre de 2026. Se añadió un job PostgreSQL 16 que aplica migraciones y ejecuta pruebas SQL/RLS con una simulación mínima de Supabase Auth; su primera ejecución está pendiente. Este entorno no sustituye una prueba en Supabase real.\n\n**Supabase todavía no debe conectarse.** Cuando se hayan completado y revisado las condiciones anteriores, se avisará expresamente: **«Ya es momento de conectar Supabase»**.
+**Estado de CI (6 de diciembre de 2026):** GitHub Actions aprobó instalación, 5/5 pruebas de `AuthGuard` y `nest build`. El job PostgreSQL 16 aplicó las migraciones 0001/0002 y aprobó las pruebas SQL/RLS, incluyendo aislamiento entre restaurantes, permisos de employee, restricciones de integridad y validaciones de la RPC. Se reforzó la auditoría automatizada de propietario, `search_path` y EXECUTE de las funciones SECURITY DEFINER. Esta simulación mínima de Supabase Auth no sustituye las pruebas en Supabase real.\n\n**Supabase todavía no debe conectarse.** Siguen pendientes la revisión de Storage, ciclo de vida/auditoría, pruebas con Auth real y la validación final de permisos en Supabase de pruebas. Se avisará expresamente cuando sea el momento.
